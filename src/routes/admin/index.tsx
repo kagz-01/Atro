@@ -9,6 +9,8 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  Compass,
+  CreditCard,
   FileText,
   FolderKanban,
   Globe,
@@ -23,6 +25,7 @@ import {
   Search,
   Users,
   UserRound,
+  Wallet,
   Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -4704,23 +4707,23 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
 /* ── console ── */
 
 const TABS = [
-  { id: "work", label: "My work", title: "My work", body: "Claimed leads, chases and notes" },
+  { id: "work", label: "Follow-ups", title: "Follow-ups", body: "Claimed leads, chases and personal reminders" },
   { id: "overview", label: "Today", title: "Today", body: "Studio follow-up and your work" },
   {
     id: "calendar",
     label: "Calendar",
     title: "Calendar",
-    body: "Calls, site visits, and walkthroughs",
+    body: "Scheduled calls, site visits and remote walkthroughs",
   },
   {
     id: "communications",
-    label: "Communications",
-    title: "Communications",
+    label: "Client updates",
+    title: "Client updates",
     body: "Project conversations with clients",
   },
   {
     id: "payments",
-    label: "Payments",
+    label: "Client payments",
     title: "Client payments",
     body: "Per-client project ledgers and verified payment history",
   },
@@ -4732,18 +4735,18 @@ const TABS = [
   },
   {
     id: "projects",
-    label: "Projects",
-    title: "Projects",
-    body: "Everything the studio is running",
+    label: "Client builds",
+    title: "Client builds",
+    body: "Active, pre-construction, handover and closed client projects",
   },
-  { id: "enquiries", label: "Enquiries", title: "Enquiries", body: "People who asked us to build" },
+  { id: "enquiries", label: "New leads", title: "New leads", body: "Incoming enquiries and brief qualification" },
   {
     id: "profile",
     label: "My profile",
     title: "My profile",
     body: "Your studio identity and work context",
   },
-  { id: "access", label: "Access", title: "Access", body: "Who can open the console" },
+  { id: "access", label: "Access", title: "Access", body: "Invite-only staff roles, permissions and active access" },
   {
     id: "cms-site",
     label: "Site & Hero",
@@ -4975,7 +4978,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
           title: "Operations",
           items: [
             { id: "overview", label: "Command Hub", icon: LayoutDashboard },
-            { id: "work", label: "Admin priorities", icon: ClipboardList },
+            { id: "work", label: "Follow-ups", icon: ClipboardList },
             {
               id: "projects",
               label: "Client builds",
@@ -4988,6 +4991,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
               icon: Inbox,
               badge: overview?.funnel.enquiriesNew || undefined,
             },
+            { id: "calendar", label: "Calendar", icon: CalendarClock },
             {
               id: "communications",
               label: "Client updates",
@@ -5002,7 +5006,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
           title: "CMS & Public Site",
           items: [
             { id: "cms-site", label: "Site & Hero", icon: FileText },
-            { id: "cms-diaspora", label: "Diaspora page", icon: Globe },
+            { id: "cms-diaspora", label: "Diaspora page", icon: Compass },
             { id: "cms-projects", label: "Work / Portfolio", icon: FolderKanban },
             { id: "cms-services", label: "Services", icon: Wrench },
             { id: "cms-seo", label: "SEO & Meta", icon: Globe },
@@ -5011,8 +5015,8 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
         {
           title: "Finance & Access",
           items: [
-            { id: "payments", label: "Client payments", icon: Banknote },
-            { id: "funds", label: "Project funds", icon: Banknote },
+            { id: "payments", label: "Client payments", icon: CreditCard },
+            { id: "funds", label: "Project funds", icon: Wallet },
             { id: "access", label: "Access", icon: Users },
           ],
         },
@@ -5146,8 +5150,8 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
         email: roleState?.email ?? undefined,
       }}
       readOnly={user?.isGuestPreview}
-      search={search}
-      onSearch={setSearch}
+      search={view === "overview" || view === "projects" ? search : undefined}
+      onSearch={view === "overview" || view === "projects" ? setSearch : undefined}
       searchPlaceholder="Search projects, clients, references"
       toolbar={
         selected ? undefined : (
@@ -5298,7 +5302,9 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
       ) : null}
 
       {view === "profile" && isStaff ? <StaffProfilePanel /> : null}
-      {view === "payments" && isStaff ? <StudioPaymentsPanel onOpenProject={openProject} /> : null}
+      {view === "payments" && (isAdmin || staffPerms.payments) ? (
+        <StudioPaymentsPanel onOpenProject={openProject} />
+      ) : null}
       {view === "funds" && isAdmin ? (
         <ProjectExpensesPanel staffEmail={roleState?.email ?? ""} />
       ) : null}
