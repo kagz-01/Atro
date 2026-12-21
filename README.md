@@ -189,6 +189,12 @@ Set the server-only `PAYSTACK_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`, and set
 as `https://<your-site>/api/paystack/webhook`. Keep both Paystack keys out of
 `VITE_` variables and browser code. The payment callback verifies the reference
 directly with Paystack; a browser redirect alone never marks an instalment paid.
+Clients review the certified stage and exact KES amount before continuing to
+Paystack. The client and staff ledgers retain each checkout reference, attempt
+status, initiation time, payment channel, provider transaction ID, and verified
+payment time when Paystack supplies it. Do not send Paybill or bank-wire
+instructions for portal instalments; reconcile any exceptional offline receipt
+through the studio's documented accounting process.
 
 Staff invitations are created from the admin dashboard's Access section.
 Configure `RESEND_API_KEY`, a verified `RESEND_FROM` address, and the canonical
@@ -222,6 +228,13 @@ uses the local PGlite fallback. The production build runs pending database
 migrations when `DATABASE_URL` is present. Do not commit credentials or secret
 environment files.
 
+When both the database and Supabase auth are unconfigured, `/login` offers the
+four interactive workspace personas backed by the seeded PGlite review data.
+This is suitable for a review deployment only: Vercel's in-memory database can
+reset on cold starts or differ between function instances, and preview mode
+disables external email, messaging, and payment delivery. Never enable this
+mode with a customer database.
+
 `migrations/schema.sql` is the canonical consolidated schema for a new Supabase
 database. Run it once in the Supabase SQL Editor, or let the app apply it to a
 fresh database. It records its schema version so the app does not replay it.
@@ -229,6 +242,26 @@ Existing databases with the previous numbered migration records skip the
 bootstrap and continue to accept future numbered migrations. For future schema
 changes, continue with `0033_*.sql` and later migration numbers; do not edit the
 bootstrap to perform an upgrade on an existing database.
+
+### Scheduled notifications and staff follow-ups
+
+Configure an external scheduler to send an authenticated `POST` request to
+`https://<your-app-host>/api/cron/hourly` once per hour. Set the server-only
+`CRON_SECRET` to a strong random value and send it as
+`Authorization: Bearer <CRON_SECRET>`. Do not expose it through a `VITE_`
+variable. The endpoint returns `503` if the secret is not configured, `401` if
+the request is unauthorized, and `500` if processing fails; only a successful
+response should be treated as a completed run.
+
+Each run drains due notification outbox items and queues email reminders for
+incomplete staff follow-ups whose due date has arrived. Reminders are not sent
+before 8:00am Africa/Nairobi time, go only to the assigned staff email, and are
+deduplicated per follow-up and due date. Since the scheduler runs hourly,
+delivery is on the first successful run after 8:00am and may be up to an hour
+later. Transient delivery failures are retried on a later hourly run. Configure
+`RESEND_API_KEY` and a verified
+`RESEND_FROM` address for email delivery. Delivery outcomes are shown with the
+staff follow-up in the coordination calendar.
 
 ### Useful commands
 
