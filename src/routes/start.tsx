@@ -91,8 +91,9 @@ function StartPage() {
               Tell us about your project.
             </h1>
             <p className="mt-5 text-base leading-relaxed text-ink/70 sm:text-lg">
-              Share what you are planning, where the project is, and how to reach you. We will
-              review the brief and follow up with a practical next step.
+              Share what you are planning, where the project is, and how to reach you. Whether your
+              brief is for a home, commercial space or institution—and whether you are still at the
+              idea stage or ready to tender—there is no commitment to proceed.
             </p>
 
             {selectedService ? (

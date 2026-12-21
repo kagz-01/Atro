@@ -62,12 +62,13 @@ function AboutPage() {
               About ATRO
             </p>
             <h1 className="mt-5 max-w-3xl font-display text-[2.4rem] leading-[0.96] tracking-[-0.045em] text-paper sm:text-[3.2rem] md:text-[4rem]">
-              Good building starts with{" "}
-              <span className="text-gradient-gold italic">clear thinking.</span>
+              Purpose-led planning and{" "}
+              <span className="text-gradient-gold italic">coordinated delivery.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-paper/75 sm:text-lg">
-              We bring design, practical cost planning and construction into one
-              conversation—so the choices made on paper make sense on site and for your budget.
+              ATRO is a Nairobi-based design and construction practice connecting architectural
+              design, engineering, cost planning and project delivery. We recognise that every
+              development has its own purpose, stakeholders and constraints.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -125,13 +126,15 @@ function AboutPage() {
               in isolation, clients are left to reconcile them later.
             </p>
             <p>
-              ATRO is a Nairobi-based design and construction studio. We connect those decisions
-              from the brief onwards, explain assumptions as they arise, and help clients see
-              what is agreed, what is still open, and what needs to happen next.
+              Our approach begins with understanding those requirements and making the decisions,
+              assumptions and next steps clear throughout the project. Where specialist inputs or
+              registered external consultants are required, those responsibilities and boundaries
+              are agreed upfront.
             </p>
             <p>
-              We work with homeowners, businesses and institutions across Kenya, including
-              clients planning a project here while living abroad.
+              We work with homeowners, commercial developers, institutions and diaspora clients
+              across Kenya, supporting projects from early feasibility through design, cost
+              planning, construction and post-handover care.
             </p>
           </div>
         </div>

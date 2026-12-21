@@ -33,6 +33,8 @@ export const MATERIAL_PRICE_SOURCE = {
   surveyStart: "25 May 2026",
   surveyEnd: "6 June 2026",
   published: "June 2026",
+  lastReviewed: "November 2026",
+  nextReviewDue: "Quarterly (on next PPRA release)",
   note:
     "Indicative market survey averages for the stated survey period, not live supplier quotations. PPRA surveyed Nairobi, Mombasa, Kisumu, Nakuru and Eldoret. A dash means no town-level average was published; PPRA says the all-town average applies in that case. Confirm current price, stock, delivery and tax with a supplier.",
 } as const;

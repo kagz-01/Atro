@@ -265,10 +265,10 @@ function ProjectDetail() {
             <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy sm:text-[11px]">
-                  The proof
+                  Visual record
                 </p>
                 <h2 className="mt-2 font-display text-2xl leading-tight text-maroon sm:text-4xl">
-                  See the work up close.
+                  Stage photographs &amp; documentation.
                 </h2>
               </div>
               <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-muted sm:text-[11px]">
@@ -391,7 +391,41 @@ function ProjectDetail() {
             ? { to: "/start", search: { service: projectServices[0].slug } }
             : "/start"
         }
-        ctaLabel="Discuss a similar project"
+        ctaLabel={`Discuss a ${project.type.toLowerCase()} project`}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://atroconstruction.co.ke" },
+              { "@type": "ListItem", position: 2, name: "Projects", item: "https://atroconstruction.co.ke/projects" },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: project.name,
+                item: `https://atroconstruction.co.ke/projects/${project.slug}`,
+              },
+            ],
+          }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: project.name,
+            description: project.excerpt,
+            url: `https://atroconstruction.co.ke/projects/${project.slug}`,
+            locationCreated: { "@type": "Place", name: project.location },
+            creator: { "@type": "Organization", name: "ATRO Design & Construction" },
+          }),
+        }}
       />
     </>
   );

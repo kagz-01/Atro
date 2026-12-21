@@ -473,15 +473,16 @@ function DiasporaPage() {
             Nairobi, Kenya <span className="mx-2 text-paper/55">/</span> For clients worldwide
           </p>
 
-          <h1 className="max-w-4xl font-display text-[2.2rem] leading-[0.9] tracking-[-0.05em] text-paper sm:text-[2.9rem] md:text-[3.7rem]">
-            Build your home.
-            <br />
-            <span className="text-gold">Without the guesswork.</span>
+          <h1 className="max-w-4xl font-display text-[2.2rem] leading-[0.92] tracking-[-0.045em] text-paper sm:text-[2.9rem] md:text-[3.7rem]">
+            Manage your Kenya project with greater visibility,{" "}
+            <span className="text-gold">wherever you are.</span>
           </h1>
 
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-paper/75 sm:text-lg">
-            Wherever you live, plan and build in Kenya with a local team coordinating design, costs
-            and construction—and clear project updates on your time.
+            Distance should not mean being disconnected from important project decisions. ATRO
+            provides a structured approach to design coordination, cost planning, construction
+            oversight and project communication, supported by documented progress, recorded
+            approvals and a private project workspace.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -516,6 +517,33 @@ function DiasporaPage() {
       <DiasporaProjectEvidence />
       <DiasporaJourney />
       <PortalPreview experience="diaspora" />
+
+      {/* ── Project Circle / Scoped local representation ── */}
+      <section className="border-b border-ink/10 bg-paper py-10 md:py-12">
+        <div className="mx-auto grid max-w-[1400px] gap-6 px-6 sm:px-8 md:px-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-16">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
+              Project circle · Scoped local representation
+            </p>
+            <h2 className="mt-2 font-display text-2xl text-maroon sm:text-3xl">
+              Involve a trusted local representative without handing over control.
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70 sm:text-base">
+              Owners can invite a family member, advocate or local adviser to a single named
+              project in the portal. Representatives can read shared milestone updates, request a
+              site visit and submit recommendations on open decisions—while every final approval,
+              financial record and contract change remains strictly with the owner.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-ink/10 bg-[#fbf8f3] p-5 text-xs leading-relaxed text-ink/75 sm:text-sm">
+            <ul className="space-y-2">
+              <li>• Single-use invitation matched to the representative&apos;s verified email</li>
+              <li>• 7-day invitation expiry and 90-day scoped access, revocable by the owner</li>
+              <li>• No access to payment ledgers, other projects, or final milestone sign-off</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       {/* ── Service overview ── */}
       {service ? (

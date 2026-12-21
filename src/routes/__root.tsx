@@ -22,7 +22,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "ATRO Design & Construction — high-quality design and construction for residential, commercial and institutional projects in Kenya. Concept to completion, built to last.",
+          "ATRO Design & Construction — a multidisciplinary design, engineering, cost-planning and construction partner for residential, commercial and institutional projects across Kenya.",
       },
       { name: "theme-color", content: "#3C0508" },
       { name: "keywords", content: "construction company in Kenya, design and construction company Kenya, building contractors Nairobi, building contractors Kiambu, architectural design Kenya" },
@@ -58,10 +58,13 @@ function RootDocument() {
     pathname.startsWith("/staff/") ||
     pathname.startsWith("/portal");
 
+  const canonicalUrl = `https://atroconstruction.co.ke${pathname === "/" ? "" : pathname}`;
+
   return (
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {!isApp ? <link rel="canonical" href={canonicalUrl} /> : null}
       </head>
       <body className="bg-paper text-ink">
         <PreviewHostBridge />

@@ -147,11 +147,13 @@ function ServicesPage() {
             </p>
           </div>
           <h1 className="reveal reveal-delay-1 max-w-5xl font-display text-[2.2rem] leading-[0.92] tracking-[-0.05em] text-white sm:text-[2.8rem] md:text-[3.2rem] lg:text-[3.8rem]">
-            Design, cost planning and construction—clearly scoped.
+            The expertise and solutions to support every stage of development.
           </h1>
           <p className="reveal reveal-delay-2 mt-5 max-w-3xl text-base leading-relaxed text-paper/75 sm:text-lg">
-            See what each service covers, what your project needs, and how the work can move from
-            drawings and quantities to construction.
+            Every project brings different objectives, technical considerations and delivery
+            requirements. ATRO brings together complementary professional services—and coordinates
+            with appointed external consultants where required—to support informed decisions,
+            coordinated design and responsible execution.
           </p>
         </div>
       </section>
@@ -159,15 +161,17 @@ function ServicesPage() {
       {/* Services section */}
       <section className="py-8 md:py-20">
         <div className="container-wide">
-          <div className="mb-5 max-w-2xl sm:mb-8">
+          <div className="mb-5 max-w-3xl sm:mb-8">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy sm:text-xs">
               A project, in sequence
             </p>
             <h2 className="mt-2 font-display text-2xl leading-tight text-maroon sm:text-3xl">
               See what support looks like at each stage.
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">
-              Select a stage to explore the related services, an example and what to prepare.
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70 sm:text-base">
+              Select a stage to review the related services, typical deliverables and what to prepare.
+              Concept design is not statutory approval, a preliminary worksheet is not a tender BOQ,
+              and site supervision is distinct from independent certification.
             </p>
           </div>
 
@@ -419,11 +423,32 @@ function ServiceDetails({ service, onClose }: { service: Service; onClose: () =>
         {service.lede}
       </p>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
+      <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
         <DetailList title="A good fit for" items={service.types} />
         <DetailList title="What this scope can include" items={service.included} />
-        <DetailList title="Useful to have ready" items={service.inputs} />
+        <DetailList
+          title="What the client receives"
+          items={
+            service.deliverables ?? [
+              "Agreed scope record and assumptions",
+              "Written progress and decision log",
+              "Stage deliverables per contract",
+            ]
+          }
+        />
+        <DetailList title="Typical inputs required" items={service.inputs} />
       </div>
+
+      {service.deliveryModel ? (
+        <div className="mt-4 rounded-xl border border-line/70 bg-white/80 p-3 sm:p-4">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-burgundy">
+            Delivery &amp; responsibility
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink/75 sm:text-sm">
+            {service.deliveryModel}
+          </p>
+        </div>
+      ) : null}
 
       {service.note ? (
         <p className="mt-4 border-l-2 border-gold pl-3 text-xs leading-relaxed text-ink/70 sm:text-sm">

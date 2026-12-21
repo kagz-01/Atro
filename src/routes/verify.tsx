@@ -159,6 +159,7 @@ function VerifyPage() {
 
               <dl className="mt-8 space-y-4">
                 {[
+                  ["Entity", COMPANY.registeredName],
                   ["Location", COMPANY.address],
                   ["Phone", COMPANY.phoneDisplay],
                   ["Email", COMPANY.email],
@@ -181,10 +182,11 @@ function VerifyPage() {
                   Our position on this
                 </p>
                 <p className="mt-3 text-[14px] leading-[1.7] text-ink/80">
-                  A studio that discourages verification is telling you something. We
-                  publish our professionals, their registration numbers and the
-                  registers that hold them. On a live project, yours sit in your
-                  document vault with the link to check each one.
+                  A studio that discourages verification is telling you something.
+                  Applicable contractor and professional registration details for your
+                  project are shared in your proposal and stored in your project document
+                  vault alongside the public register links so you can check each one
+                  yourself.
                 </p>
               </div>
             </div>

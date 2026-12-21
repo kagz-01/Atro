@@ -82,7 +82,7 @@ function ProjectsPage() {
       <PageHero
         kicker="Work"
         title="Explore our construction and design work."
-        lede="Browse documented ATRO projects and clearly labeled illustrative concepts by project type, status and location."
+        lede="Browse documented ATRO projects and clearly labelled illustrative concepts by project type, status and location. Each entry notes ATRO's scope and current stage."
         image="/catalog/images/karen.webp"
       />
       <section className="mx-auto max-w-[1400px] px-4 py-10 sm:px-8 md:px-12 lg:px-16 lg:py-12">

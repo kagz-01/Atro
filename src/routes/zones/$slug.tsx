@@ -79,6 +79,55 @@ function ZoneDetail() {
         <Fact label="Logistics" value={zone.logistics} />
       </section>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://atroconstruction.co.ke" },
+              { "@type": "ListItem", position: 2, name: "Zones", item: "https://atroconstruction.co.ke/zones" },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: zone.name,
+                item: `https://atroconstruction.co.ke/zones/${zone.slug}`,
+              },
+            ],
+          }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: `Design & Construction in ${zone.name}`,
+            description: zone.seoDescription,
+            provider: { "@type": "Organization", name: "ATRO Design & Construction" },
+            areaServed: { "@type": "Place", name: `${zone.name}, ${zone.region}, Kenya` },
+          }),
+        }}
+      />
+      {zone.faqs.length ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: zone.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.q,
+                acceptedAnswer: { "@type": "Answer", text: faq.a },
+              })),
+            }),
+          }}
+        />
+      ) : null}
+
       {funnel ? (
         <section className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16 pb-12">
           <h2 className="font-display text-[1.7rem] text-maroon sm:text-3xl">What building here involves</h2>

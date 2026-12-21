@@ -188,11 +188,11 @@ export const DIASPORA_KB = {
     {
       id: "communication",
       name: "Structured communication",
-      description: "Regular, predictable updates. Not random WhatsApp messages. A schedule that respects time zones.",
+      description: "Regular, predictable updates on an agreed schedule that respects time zones, separate from informal messaging.",
       howATRODelivers: [
         "Scheduled video calls (EAT afternoon = UK morning, US evening)",
         "Weekly written report every Friday",
-        "WhatsApp group for quick questions",
+        "Dedicated portal feed for formal decisions and records",
         "Photo timeline — visual progress record",
         "Decision requests with clear options and deadlines",
       ],
@@ -253,19 +253,19 @@ export const DIASPORA_KB = {
       id: "milestone-payments",
       title: "Milestone-based payments",
       description:
-        "You pay for what is done, not for what is promised. Each payment is certified against verified progress. No advance payments for unstarted work.",
+        "Stage payments are tied to documented progress and certified milestones in accordance with the agreed contract schedule.",
     },
     {
       id: "weekly-reports",
       title: "Weekly written reports",
       description:
-        "Every Friday, a written report with photographs. What was done this week, what is planned next week, what needs a decision. Not random WhatsApp messages.",
+        "Every Friday, a structured written report with dated photographs covering work completed, upcoming work, and decisions needed.",
     },
     {
       id: "named-contact",
       title: "Named project manager",
       description:
-        "One person you can call. Not a call centre, not a sales team. A named professional who knows your project, your preferences, and your concerns.",
+        "A dedicated point of contact who knows your project, preferences, and reporting schedule, with clear escalation paths.",
     },
     {
       id: "open-book",

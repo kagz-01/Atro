@@ -38,13 +38,13 @@ const STATUS_HEADING: Record<string, string> = {
 
 const STATUS_INTRO: Record<string, string> = {
   active:
-    "Counties where we are running sites this year. Send a brief and we will review scope, site conditions and timing before discussing a project-specific proposal.",
+    "Counties where ATRO maintains active operational capacity. Project acceptance still depends on scope, programme, logistics, approvals and available resources.",
   limited:
-    "Counties we build in, with a cap on how many projects we take on at once so no site gets half the attention.",
+    "Counties where we take on work with a cap on concurrent projects so site oversight and delivery standards are maintained.",
   request:
-    "Counties we assess before we commit. We will tell you plainly whether your particular site is one we can resource.",
+    "Counties assessed on a project-by-project basis before commitment. We will advise plainly whether your site can be resourced.",
   diaspora:
-    "Anywhere in Kenya, for clients who are not on the continent. The same site management, plus a live record you can open from anywhere.",
+    "Anywhere in Kenya, subject to site review, for clients based outside the country. The same site management, plus a structured project record you can review remotely.",
 };
 
 const LOCAL_EDGE = [

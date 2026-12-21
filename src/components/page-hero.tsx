@@ -66,7 +66,7 @@ export function PageHero({
 
 export function CtaBand({
   title = "Have a project in mind?",
-  body = "Tell us the plot, the building, and the budget band. We will tell you whether we are the right studio — and where we actually build.",
+  body = "Whether you already have a site and drawings or are still testing feasibility, scope and budget, share your objectives. We will review what is needed and advise on the right next step.",
   ctaTo = "/start" as string | { to: string; search: Record<string, string> },
   ctaLabel = "Start a project",
 }: {

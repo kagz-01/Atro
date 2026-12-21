@@ -20,13 +20,13 @@ export const VOICE_GUIDE = {
 export const COMPANY = {
   name: "ATRO Design & Construction",
   short: "ATRO",
-  tagline: "Clear design. Practical building. Trust you can follow.",
-  lede: "Design, planning, construction and project support for homes, offices and institutions across Kenya.",
+  tagline: "Every project has a purpose. We take the time to understand it.",
+  lede: "A multidisciplinary design, engineering, cost-planning and construction partner for residential, commercial and institutional projects across Kenya.",
   support:
-    "From the first idea to the final handover, we keep the process clear, practical and easier to trust.",
+    "From early feasibility to handover, we bring together the relevant professional expertise, planning and coordination to move project objectives forward.",
   /** The studio's own words for what it does — used where a summary is needed. */
   description:
-    "ATRO Design & Construction delivers practical design and building solutions for homes, offices and institutions across Kenya. We combine clear planning, cost-conscious decisions and reliable delivery so each project stays understandable from first concept to final handover.",
+    "ATRO Design & Construction is a Nairobi-based design and construction practice connecting architectural design, engineering, cost planning and project delivery across Kenya. We take time to understand the purpose, stakeholders and constraints behind each project, and make decisions, assumptions and next steps clear throughout.",
   email: "hello@atroconstruction.co.ke",
   registeredName: "ATRO Design & Construction",
   kraPin: "PLACEHOLDER — TO BE PROVIDED",
@@ -720,6 +720,8 @@ export type Service = {
   lede: string;
   image: string;
   included: string[];
+  deliverables?: string[];
+  deliveryModel?: string;
   types: string[];
   inputs: string[];
   projectSlugs?: string[];
@@ -730,38 +732,38 @@ export type Service = {
 export const SERVICE_CATEGORIES: { id: ServiceCategory; title: string; description: string }[] = [
   {
     id: "design",
-    title: "Design & Architecture",
-    description: "From concept to construction-ready drawings.",
+    title: "Design & Engineering",
+    description: "Translate objectives and site conditions into functional, coordinated and buildable solutions.",
   },
   {
     id: "construction",
     title: "Construction & Delivery",
-    description: "Building it, on time, on budget, on paper.",
+    description: "Coordinate resources, quality, programme, technical requirements and delivery.",
   },
   {
     id: "advisory",
     title: "Advisory & Planning",
-    description: "Numbers, strategy and decisions before the first brick.",
+    description: "Understand viability, scope, cost exposure, risks and decisions before commitment.",
   },
   {
     id: "specialist",
-    title: "Specialist Services",
-    description: "Sustainability, technology and expert consultations.",
+    title: "Specialist Solutions",
+    description: "Address specific technical, environmental and construction-performance needs.",
   },
   {
     id: "post-construction",
     title: "After Handover",
-    description: "Maintenance, support and ongoing relationships.",
+    description: "Support building performance, continuity and long-term asset care.",
   },
 ];
 
 export const SERVICES: Service[] = [
-  // ─── Design & Architecture ───
+  // ─── Design & Engineering ───
   {
     slug: "architectural-design",
-    title: "Architectural Design",
-    kicker: "From brief to a building that can actually be built",
-    lede: "Plans, sections, elevations and a material direction that survive contact with a site, a BOQ and a contractor — because in our case the contractor is us.",
+    title: "Architectural Design & Consultancy",
+    kicker: "From brief to coordinated, buildable documentation",
+    lede: "We develop architectural solutions informed by the project brief, site conditions, intended use and applicable requirements—considering spatial organisation, functionality, design quality and practical implementation.",
     image: "/catalog/images/hero.webp",
     category: "design",
     included: [
@@ -772,6 +774,14 @@ export const SERVICES: Service[] = [
       "Material and opening schedules",
       "Coordination with structural and services input",
     ],
+    deliverables: [
+      "Design brief record and site analysis summary",
+      "Concept options and coordinated architectural drawings",
+      "Material, door/window and finish schedules",
+      "Statutory submission drawing set (where appointed)",
+    ],
+    deliveryModel:
+      "Architectural design and coordination by ATRO; statutory sign-off and county submissions are carried out with registered professionals appointed for the project. Concept design is not statutory approval.",
     projectSlugs: [
       "sigona-villa",
       "ruiru-mugutha-town-house",
@@ -789,17 +799,25 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "structural-design",
-    title: "Structural Design",
-    kicker: "The frame that makes the drawing stand up",
-    lede: "We coordinate structural design as part of an integrated project — so the architecture, the quantities and the frame are one conversation, not three files that disagree.",
+    title: "Structural Design & Engineering",
+    kicker: "Safety, stability, serviceability and buildability",
+    lede: "We provide and coordinate structural engineering solutions that address safety, stability, serviceability, buildability and the technical demands of each development—aligned with the architectural design and cost plan.",
     image: "/catalog/images/site.webp",
     category: "design",
     included: [
-      "Structural concept with the architectural plan",
-      "Coordination of calculations and drawings with licensed structural professionals",
-      "Foundation and frame intent aligned to soil and programme",
-      "Buildability review before steel is ordered",
+      "Structural framing aligned with architectural intent",
+      "Foundation and superstructure analysis for site conditions",
+      "Coordination of reinforcement and member sizing",
+      "Buildability review before steel or concrete procurement",
     ],
+    deliverables: [
+      "Structural framing and foundation concept notes",
+      "Coordinated structural drawings and reinforcement schedules",
+      "Structural calculations for statutory submission",
+      "Site inspection notes at key structural hold-points",
+    ],
+    deliveryModel:
+      "Structural design is coordinated by ATRO and signed off by an EBK-registered structural engineer appointed for the project.",
     projectSlugs: [
       "sigona-villa",
       "ruiru-mugutha-town-house",
@@ -811,17 +829,24 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "interior-spatial",
-    title: "Interior / Spatial Design",
-    kicker: "The rooms, not only the envelope",
-    lede: "Joinery, light, floors and the way a house is actually used — designed with the structure, not stuck on at the end as a moodboard.",
+    title: "Interior Design & Space Planning",
+    kicker: "Operational flow, finishes, detailing and maintainability",
+    lede: "We provide interior design solutions integrating spatial planning, functionality, material specifications, finishes and detailing—considering operational needs, user experience, maintainability and architectural intent.",
     image: "/catalog/images/interior.webp",
     category: "design",
     included: [
-      "Furniture and joinery intent",
-      "Finish palettes tied to the BOQ",
-      "Lighting and opening studies",
-      "Site review of sample boards",
+      "Space planning and circulation layouts",
+      "Joinery, ceiling and lighting coordination",
+      "Material, fixture and finish palettes tied to budget",
+      "Sample review and site detailing coordination",
     ],
+    deliverables: [
+      "Space-planning layouts and interior elevations",
+      "Joinery and custom-detailing drawings",
+      "Finish, ironmongery and fixture schedules",
+      "Sample boards aligned with BOQ allowances",
+    ],
+    deliveryModel: "Delivered directly by ATRO in coordination with specialist joinery and fit-out trades.",
     types: ["Houses", "Workplaces", "Hospitality rooms"],
     inputs: ["How you live or work", "Pieces you already own", "A finish budget"],
   },
@@ -862,8 +887,8 @@ export const SERVICES: Service[] = [
   {
     slug: "construction",
     title: "Construction & Project Execution",
-    kicker: "The building, on the ground, against a locked scope",
-    lede: "Site set-up, structure, envelope and finishes — run from a programme, a BOQ and a weekly communication rhythm. Not from a WhatsApp argument.",
+    kicker: "Coordinated works against approved documentation",
+    lede: "We undertake building works across relevant construction stages—run from an agreed programme, BOQ and regular reporting rhythm with attention to approved drawings, quality and site safety.",
     image: "/catalog/images/site.webp",
     category: "construction",
     included: [
@@ -873,6 +898,14 @@ export const SERVICES: Service[] = [
       "Quality checks at hold-points",
       "Handover with a snag list that is actually closed",
     ],
+    deliverables: [
+      "Construction programme and site safety induction records",
+      "Weekly progress reports with dated site photographs",
+      "Inspection and hold-point sign-off logs",
+      "Snag list, as-built records and handover pack",
+    ],
+    deliveryModel:
+      "Delivered by ATRO as general building contractor against approved drawings, agreed specifications and contract terms.",
     types: ["New houses", "Extensions", "Institutional", "Commercial"],
     inputs: ["Approved drawings", "A priced BOQ or equivalent scope", "Access to the plot", "Decision-maker on call"],
   },
@@ -894,17 +927,24 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "precast",
-    title: "Precast & Modern Methods",
-    kicker: "Where a faster, cleaner method actually helps",
-    lede: "Precast, modular and other modern methods — used when they save time or waste, not as a slogan. If in-situ is the honest answer, we say so.",
+    title: "Precast Concrete Solutions",
+    kicker: "Component consistency, accuracy and integration",
+    lede: "We provide precast concrete solutions focused on appropriate component selection or development, production consistency, dimensional accuracy, handling, installation and integration into suitable building systems.",
     image: "/catalog/images/detail.webp",
     category: "construction",
     included: [
-      "Method review at concept",
-      "Where precast earns its transport cost",
-      "Coordination with structure and finishes",
-      "On-site sequencing",
+      "Suitability assessment against programme and site access",
+      "Component selection and dimensional coordination",
+      "Factory quality and curing checks prior to delivery",
+      "Lifting, handling and on-site installation sequencing",
     ],
+    deliverables: [
+      "Precast feasibility and cost comparison note",
+      "Component schedules and shop-drawing coordination",
+      "Delivery, lifting and installation sequence plan",
+    ],
+    deliveryModel:
+      "Coordinated by ATRO alongside verified precast manufacturers and structural engineers.",
     types: ["Repeat units", "Schools", "Boundary and drainage elements"],
     inputs: ["Programme pressure", "Access for lifting", "Repeatability of the design"],
   },
@@ -912,33 +952,47 @@ export const SERVICES: Service[] = [
   // ─── Advisory & Planning ───
   {
     slug: "boq-cost-planning",
-    title: "Bill of Quantities / Cost Planning",
-    kicker: "A number you can make a decision with",
-    lede: "Quantities, rates and options — so you choose a roof, a floor and a window because you understand what they cost, not because a contractor smiled.",
+    title: "Bills of Quantities & Cost Planning",
+    kicker: "Measured quantities, assumptions and pricing clarity",
+    lede: "We prepare measured quantities, cost estimates and pricing information to establish project scope and financial requirements—clearly stating assumptions, exclusions, rate sources and the basis of pricing.",
     image: "/catalog/images/detail.webp",
     category: "advisory",
     included: [
-      "Measured quantities from drawings",
-      "Cost ranges and option studies",
-      "Scope alignment before procurement",
-      "Change control during construction",
+      "Measured quantities from coordinated drawings",
+      "Elemental cost plans and option comparisons",
+      "Clear statement of assumptions and exclusions",
+      "Variation assessment and cost tracking during build",
     ],
+    deliverables: [
+      "Elemental cost plan or measured Bill of Quantities",
+      "Basis-of-estimate note, exclusions and risk allowances",
+      "Tender comparison or valuation schedule",
+    ],
+    deliveryModel:
+      "Prepared by ATRO's cost-planning team; formal tender BOQs and independent payment valuations are issued with a registered Quantity Surveyor where required.",
     types: ["New build", "Renovation", "Phased work", "Diaspora-managed projects"],
     inputs: ["Drawings or a clear brief", "Finish intent", "What must be in the first phase"],
   },
   {
     slug: "project-management",
-    title: "Project Management & Site Consultancy",
-    kicker: "Someone on the site who can read a drawing",
-    lede: "For clients who already have a contractor, or who are building from abroad: a site-based eye, a written log, and decisions that do not evaporate.",
+    title: "Construction Management & Project Supervision",
+    kicker: "Oversight against drawings, programme and quality",
+    lede: "We coordinate construction activities, monitor progress and provide site oversight against agreed drawings, specifications, programme and quality requirements—making decisions, risks and next actions clear.",
     image: "/catalog/images/site.webp",
     category: "advisory",
     included: [
-      "Site inspections against drawings",
-      "Progress photography and a decision log",
-      "Programme and cost checkpoints",
-      "Snagging and handover support",
+      "Site inspections against approved drawings and specs",
+      "Programme monitoring and risk escalation",
+      "Decision log and variation-request tracking",
+      "Snagging and close-out coordination",
     ],
+    deliverables: [
+      "Weekly or periodic written progress reports with dated photos",
+      "Decision log, site-instruction record and risk register",
+      "Snagging checklist and close-out verification notes",
+    ],
+    deliveryModel:
+      "Site supervision and coordination by ATRO. Note: contractor site supervision is distinct from independent statutory or QS certification.",
     projectSlugs: ["sigona-villa"],
     types: ["Owner-builder sites", "Diaspora projects", "Institutional clients"],
     inputs: ["Drawings", "Contract or contractor details", "What you want us to hold you to"],
@@ -1072,6 +1126,13 @@ export const SERVICES: Service[] = [
       "Warranty tracking and claims support",
       "Emergency response coordination",
     ],
+    deliverables: [
+      "Condition inspection report with dated photographs",
+      "Planned maintenance schedule and asset checklist",
+      "Defects-liability close-out and warranty log",
+    ],
+    deliveryModel:
+      "Delivered by ATRO post-handover team; specialist MEP or structural remediation is coordinated with qualified trades.",
     types: ["Residential", "Commercial", "Institutional"],
     inputs: ["Building as-built documentation", "Warranty information", "Maintenance history"],
   },
@@ -1132,43 +1193,67 @@ export const SERVICES: Service[] = [
 export const PROCESS_STEPS = [
   {
     n: "01",
-    title: "Initial Consultation",
-    body: "We listen to what you want the building to do, where it sits, and what you can spend. This is a conversation, not a pitch deck.",
+    title: "Consultation",
+    body: "Understand the brief, intended use, stakeholders, priorities and project constraints.",
+    output: "Brief record, action list and initial information gaps.",
+    responsibility: "Client / Sponsor & ATRO lead",
+    gate: "Agreed project brief and next-step scope.",
   },
   {
     n: "02",
     title: "Site & Project Assessment",
-    body: "Access, soil, neighbours, services, county process. The constraints that will decide the building if we ignore them.",
+    body: "Review site access, conditions, services, planning context and investigations required before design or pricing commits.",
+    output: "Site assessment, survey/investigation recommendations and constraints register.",
+    responsibility: "ATRO + appointed surveyor / geotechnical specialist",
+    gate: "Site constraints and required investigations confirmed.",
   },
   {
     n: "03",
     title: "Concept & Design",
-    body: "A direction that can be built. Options, not a single precious sketch. Cost sits in the room while we draw.",
+    body: "Develop and coordinate design options against the brief, buildability, budget and relevant statutory requirements.",
+    output: "Concept options, design brief, review comments and approved design direction.",
+    responsibility: "ATRO & appointed design/engineering consultants",
+    gate: "Client sign-off on preferred design direction.",
   },
   {
     n: "04",
     title: "Cost Planning",
-    body: "Quantities, a range, then a scope you can fund. If the sketch and the money disagree, the money wins until the sketch is rewritten.",
+    body: "Develop measured quantities, cost estimates and pricing assumptions appropriate to the design stage.",
+    output: "Cost plan or BOQ, basis of estimate, exclusions and risk allowances.",
+    responsibility: "ATRO cost-planning team / registered Quantity Surveyor",
+    gate: "Scope, budget alignment and pricing exclusions agreed.",
   },
   {
     n: "05",
     title: "Approvals & Pre-Construction",
-    body: "Documentation, the professionals the law requires, procurement. We do not start a site on a promise.",
+    body: "Coordinate documentation, statutory submissions, appointed consultant roles and procurement preparation before site mobilisation.",
+    output: "Submission tracker, approvals, procurement record and signed scope or contract.",
+    responsibility: "ATRO, appointed registered professionals & Client",
+    gate: "Statutory approvals, signed contract and payment schedule in place.",
   },
   {
     n: "06",
     title: "Construction",
-    body: "The building. Hold-points, a programme, and a site that looks like someone is in charge.",
+    body: "Execute and coordinate works against approved documentation, quality hold-points, health and safety controls and contractual requirements.",
+    output: "Programme, inspection records, site instructions and quality and H&S records.",
+    responsibility: "ATRO site delivery team & appointed supervisors",
+    gate: "Hold-point inspections passed before covering work or advancing stage.",
   },
   {
     n: "07",
     title: "Monitoring & Communication",
-    body: "You know what happened this week, what is next, and what needs a decision. Especially if you are not in the country.",
+    body: "Report progress, decisions, risks, variations and upcoming actions at an agreed cadence—keeping local and remote stakeholders aligned.",
+    output: "Progress report, photo log, decision log, variation register and payment certificates.",
+    responsibility: "ATRO project manager & Client (or Project Circle)",
+    gate: "Written client approval on open decisions, variations and certified stages.",
   },
   {
     n: "08",
     title: "Handover",
-    body: "Inspected, snagged, closed. Keys, documents, and a building you can occupy without a hidden list.",
+    body: "Coordinate inspections, snagging, close-out documentation and agreed handover requirements.",
+    output: "Snag list, as-builts, O&M manuals, warranties and completion records.",
+    responsibility: "ATRO, Client & appointed certifying professionals",
+    gate: "Snag items closed, handover pack issued and defects-period log opened.",
   },
 ] as const;
 

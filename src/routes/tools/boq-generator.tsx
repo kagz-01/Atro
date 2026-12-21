@@ -39,9 +39,10 @@ function BoqGeneratorPage() {
             Draft a quantities worksheet
           </h1>
           <p className="mt-5 text-ink/70 text-lg">
-            Templates provide scope prompts only: they contain no assumed quantities or prices.
-            Enter measured quantities and current project-specific rates; any displayed subtotal
-            covers only the lines you have priced.
+            Preliminary worksheet only: templates provide scope prompts with no assumed quantities
+            or prices. Enter measured quantities and current project-specific rates; any displayed
+            subtotal covers only the lines you have priced and is not a tender-ready BOQ until
+            reviewed by a quantity surveyor.
           </p>
         </div>
 

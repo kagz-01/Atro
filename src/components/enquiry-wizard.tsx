@@ -196,6 +196,8 @@ export function EnquiryWizard({
   const [areaError, setAreaError] = useState("");
   const [finish, setFinish] = useState<FinishId | "">("");
   const [stage, setStage] = useState<string>("Just exploring");
+  const [organisation, setOrganisation] = useState("");
+  const [procurementRoute, setProcurementRoute] = useState("Not yet determined");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -398,6 +400,10 @@ export function EnquiryWizard({
         startDate,
         description: [
           serviceOfInterest ? `Service of interest: ${serviceOfInterest}` : "",
+          organisation.trim() ? `Organisation / role: ${organisation.trim()}` : "",
+          procurementRoute && procurementRoute !== "Not yet determined"
+            ? `Procurement route: ${procurementRoute}`
+            : "",
           siteArea.trim() ? `Site area: ${siteArea.trim()}` : "",
           type === "Other" ? `Project brief: ${customBrief.trim()}` : "",
           description.trim() ? `Additional notes: ${description.trim()}` : "",
@@ -1074,6 +1080,19 @@ export function EnquiryWizard({
                 />
               </div>
               <div>
+                <Label htmlFor="organisation" className="flex items-center gap-2 mb-2">
+                  <Building2 className="size-4 text-muted" />
+                  Organisation &amp; role (optional)
+                </Label>
+                <Input
+                  id="organisation"
+                  value={organisation}
+                  onChange={(e) => setOrganisation(e.target.value)}
+                  placeholder="e.g. School board, Company Ltd — Project Sponsor"
+                  className="rounded-xl"
+                />
+              </div>
+              <div>
                 <Label htmlFor="phone" className="flex items-center gap-2 mb-2">
                   <Phone className="size-4 text-muted" />
                   Phone{" "}
@@ -1132,6 +1151,24 @@ export function EnquiryWizard({
                       {s.label}
                     </option>
                   ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="procurement-route" className="flex items-center gap-2 mb-2">
+                  <FileText className="size-4 text-muted" />
+                  Procurement route (optional)
+                </Label>
+                <Select
+                  id="procurement-route"
+                  value={procurementRoute}
+                  onChange={(e) => setProcurementRoute(e.target.value)}
+                  className="rounded-xl"
+                >
+                  <option value="Not yet determined">Not yet determined</option>
+                  <option value="Direct appointment">Direct appointment</option>
+                  <option value="Competitive tender">Competitive tender</option>
+                  <option value="Framework">Framework</option>
+                  <option value="Consultant referral">Consultant referral</option>
                 </Select>
               </div>
               <div>

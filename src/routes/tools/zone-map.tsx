@@ -39,8 +39,12 @@ function ZoneMapPage() {
               Do we build where you are?
             </h1>
             <p className="mt-5 text-ink/70 text-lg">
-              Search any county and see where ATRO is actively delivering, where work is
-              programme-limited, and where a site conversation is still required.
+              Search any county and see where ATRO has active operational capacity, where intake is
+              programme-limited, and where a project-specific review is required. Acceptance depends
+              on scope, programme, logistics, approvals and available resources.
+            </p>
+            <p className="mt-2 text-xs uppercase tracking-[0.14em] text-muted">
+              Last operational review: November 2026
             </p>
 
             <div className="mt-8 space-y-4">

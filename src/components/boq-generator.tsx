@@ -50,13 +50,7 @@ export function BoqGenerator() {
     const template = BOQ_TEMPLATES.find((t) => t.id === templateId);
     if (!template) return;
     setProjectName(template.name);
-    setProjectType(
-      template.id === "3bed-bungalow"
-        ? "3-Bedroom Bungalow"
-        : template.id === "2bed-apartment"
-          ? "2-Bedroom Apartment"
-          : "Residential Renovation",
-    );
+    setProjectType(template.name);
     setItems(
       template.items.map((item, i) => ({
         ...item,

@@ -39,8 +39,9 @@ function MaterialPricesPage() {
             Material price references
           </h1>
           <p className="mt-5 text-ink/70 text-lg">
-            These are dated planning references, not live supplier prices. Check current
-            availability, delivery, tax and quotations with suppliers before you budget or order.
+            These are dated planning references, not live supplier prices. Figures exclude
+            transport, delivery, taxes, wastage, brand or grade differences and site availability—verify
+            current quotations with suppliers before budgeting or ordering.
           </p>
         </div>
 

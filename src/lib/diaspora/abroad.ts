@@ -79,7 +79,7 @@ export const ABROAD_INCLUDED = [
   {
     icon: "office",
     title: "Physical office in Nairobi",
-    desc: "UAP Old Mutual Building, Upper Hill. You can visit. We are not a website with a WhatsApp number.",
+    desc: "UAP Old Mutual Building, Upper Hill. You can visit in person or appoint a local representative to meet the team.",
   },
   {
     icon: "boq",
@@ -94,17 +94,17 @@ export const ABROAD_INCLUDED = [
   {
     icon: "report",
     title: "Weekly written reports",
-    desc: "Every Friday: what was done, what is planned, what needs a decision. With photographs. Not random WhatsApp messages.",
+    desc: "Scheduled written summaries every Friday: what was done, what is planned, and what needs a decision, supported by dated photographs.",
   },
   {
     icon: "manager",
     title: "Named project manager",
-    desc: "One person who knows your project, your preferences, your concerns. Not a call centre. Not a sales team.",
+    desc: "A dedicated point of contact who knows your project, preferences, and reporting schedule, with clear escalation routes.",
   },
   {
     icon: "verification",
-    title: "Independent verification",
-    desc: "Site supervisor independent of the contractor. Work verified against drawings. Materials checked against specifications.",
+    title: "Documented site oversight",
+    desc: "Works checked against approved drawings and specifications. Where independent inspection or certification is required, that role is appointed and recorded separately.",
   },
   {
     icon: "openbook",
@@ -126,9 +126,9 @@ export const ABROAD_PROCESS = [
     num: 2,
     title: "Site due diligence",
     icon: "pin",
-    desc: "Before design starts, we verify the land is legitimate. Ministry search, encumbrance check, surveyor verification, neighbour confirmation.",
+    desc: "Before design starts, we coordinate or review land due diligence checks—official search, encumbrance review, survey confirmation and site access.",
     detail:
-      "You get a written due diligence report. If there are issues, we tell you before you spend a shilling on design.",
+      "You receive a written summary of checks undertaken and findings, alongside independent advocate or surveyor advice where required, before committing to full design.",
   },
   {
     num: 3,
@@ -163,11 +163,11 @@ export const ABROAD_PROCESS = [
   },
   {
     num: 7,
-    title: "Payment — only for done work",
+    title: "Payment — aligned to certified progress",
     icon: "card",
-    desc: "Milestone-based payments. Each payment certified by the project manager against verified progress.",
+    desc: "Milestone-based payments. Each instalment is supported by documented progress and a formal payment certificate or invoice.",
     detail:
-      "Photographic evidence. Material delivery notes. Inspection reports. You pay for what is complete, not what is promised.",
+      "Photographic evidence, material delivery notes and inspection records accompany each stage request so you can review what has been completed before approving payment.",
   },
   {
     num: 8,

@@ -29,7 +29,8 @@ export function MaterialPrices() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">
-              Dated market survey · {MATERIAL_PRICE_SOURCE.published}
+              Dated market survey · {MATERIAL_PRICE_SOURCE.published} · Reviewed{" "}
+              {MATERIAL_PRICE_SOURCE.lastReviewed}
             </p>
             <h2 className="mt-2 font-display text-xl text-maroon sm:text-2xl">
               Compare individual material prices by town
@@ -39,7 +40,7 @@ export function MaterialPrices() {
               not calculate a building or project total.
             </p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:min-w-[340px]">
+          <div className="grid gap-2 sm:grid-cols-3 lg:min-w-[460px]">
             <div className="rounded-xl border border-line bg-cream p-3">
               <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Survey period</p>
               <p className="mt-1 text-sm font-medium text-maroon">
@@ -49,6 +50,12 @@ export function MaterialPrices() {
             <div className="rounded-xl border border-line bg-cream p-3">
               <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Locations</p>
               <p className="mt-1 text-sm font-medium text-maroon">Nairobi + 4 regional towns</p>
+            </div>
+            <div className="rounded-xl border border-line bg-cream p-3">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Exclusions</p>
+              <p className="mt-1 text-xs font-medium text-maroon">
+                Excludes delivery, tax &amp; wastage
+              </p>
             </div>
           </div>
         </div>
