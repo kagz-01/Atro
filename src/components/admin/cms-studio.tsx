@@ -123,7 +123,7 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
   return (
     <div className="space-y-6">
       {/* Sticky HCI Publish Bar */}
-      <div className="sticky top-3 z-20 flex flex-col gap-3 rounded-2xl border border-ink/12 bg-white/95 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky top-[3.75rem] z-10 flex flex-col gap-3 rounded-2xl border border-ink/12 bg-white/95 p-3.5 shadow-sm backdrop-blur-md sm:top-[4.25rem] sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={cn(
@@ -155,12 +155,12 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink/15 px-3 text-xs font-medium text-maroon hover:bg-cream"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-ink/15 px-3 text-xs font-medium text-maroon hover:bg-cream"
           >
             <Eye className="size-3.5" />
             View site
@@ -170,6 +170,7 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-11"
             disabled={saving}
             onClick={discardLocalDraft}
           >
@@ -180,6 +181,7 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-11"
             disabled={saving || !workspace?.dbReady}
             onClick={() => void handleSave(false)}
           >
@@ -189,6 +191,7 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
           <Button
             type="button"
             size="sm"
+            className="min-h-11"
             disabled={saving || !workspace?.dbReady}
             onClick={() => void handleSave(true)}
           >

@@ -417,9 +417,9 @@ export function ClientDashboard({
   return (
     <DashboardShell
       groups={projectGroups}
-      mobileItems={projectTabs.filter((item) =>
-        ["overview", "milestones", "decisions", "money", "messages"].includes(item.id),
-      )}
+      mobileItems={projectTabs
+        .filter((item) => ["overview", "milestones", "decisions", "money"].includes(item.id))
+        .slice(0, 4)}
       mobileNavMode="grid"
       active={section}
       onSelect={(id) => setSection(id as Section)}

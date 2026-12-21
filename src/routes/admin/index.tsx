@@ -5128,6 +5128,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
     <DashboardShell
       groups={shellGroups}
       mobileItems={selected ? undefined : mobileItems}
+      mobileNavMode="grid"
       active={view}
       onSelect={(id) => {
         setTab(id as (typeof TABS)[number]["id"]);
