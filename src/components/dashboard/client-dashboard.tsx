@@ -278,7 +278,7 @@ export function ClientDashboard({
     { id: "overview", label: "Overview", mobileLabel: "Home", icon: LayoutDashboard },
     {
       id: "milestones",
-      label: "Progress",
+      label: "Milestones & Evidence",
       mobileLabel: "Progress",
       icon: ListChecks,
       badge: awaitingApproval.length || undefined,
@@ -292,7 +292,7 @@ export function ClientDashboard({
     },
     {
       id: "money",
-      label: "Payments",
+      label: "Payments & Ledger",
       mobileLabel: "Pay",
       icon: CreditCard,
       badge: payablePayments.length || undefined,
@@ -305,64 +305,118 @@ export function ClientDashboard({
       badge: unreadMessages || undefined,
     },
     { id: "calendar", label: "Calendar", icon: CalendarDays },
-    { id: "approvals", label: "Permits", icon: FileCheck2 },
+    { id: "documents", label: "Drawings & Docs", icon: FolderOpen },
+    { id: "approvals", label: "Statutory Permits", icon: FileCheck2 },
     {
       id: "selections",
-      label: "Choices",
+      label: "Finish Selections",
       icon: SlidersHorizontal,
       badge: openSelections || undefined,
     },
     {
       id: "changes",
-      label: "Changes",
+      label: "Variations",
       icon: FileDiff,
       badge: changesWaiting || undefined,
     },
-    { id: "documents", label: "Documents", icon: FolderOpen },
-    { id: "people", label: "Project team", icon: UsersRound },
+    { id: "people", label: "Team & Circle", icon: UsersRound },
     {
       id: "after-handover",
-      label: "After handover",
+      label: "Handover & Defects",
       icon: Wrench,
       badge: awaitingFixCheck || undefined,
     },
-    ...(abroad ? [{ id: "abroad", label: "Remote support", icon: Globe }] : []),
+    ...(abroad ? [{ id: "abroad", label: "Diaspora Oversight", icon: Globe }] : []),
   ];
+
+  const SECTION_META: Record<Section, { title: string; subtitle: string }> = {
+    overview: {
+      title: "Project Overview",
+      subtitle: "Current stage, next actions, certified payments and recent activity.",
+    },
+    milestones: {
+      title: "Milestones & Site Evidence",
+      subtitle: "Programme progress, dated site photographs and stage sign-offs.",
+    },
+    decisions: {
+      title: "Approvals & Decisions",
+      subtitle: "Open items awaiting your recorded decision, with deadlines and options.",
+    },
+    money: {
+      title: "Payments & Financial Ledger",
+      subtitle: "Contract sum, certified instalments, Paystack payments, retention and receipts.",
+    },
+    messages: {
+      title: "Project Messages",
+      subtitle: "Direct written thread with your ATRO project team.",
+    },
+    calendar: {
+      title: "Calendar & Site Visits",
+      subtitle: abroad
+        ? "Confirmed walkthroughs, calls and appointments in your local time and EAT."
+        : "Site visit requests and confirmed appointments in Nairobi time.",
+    },
+    documents: {
+      title: "Drawings & Documents",
+      subtitle: "Approved drawings, BOQs, contracts, certificates, invoices and project files.",
+    },
+    approvals: {
+      title: "Statutory Permits & Approvals",
+      subtitle: "County, NEMA, NCA and utility submission tracking.",
+    },
+    selections: {
+      title: "Finish Selections",
+      subtitle: "Material, fixture and finish choices linked to your specification.",
+    },
+    changes: {
+      title: "Variations & Scope Changes",
+      subtitle: "Proposed changes showing cost and programme impact before approval.",
+    },
+    people: {
+      title: "Project Team & Circle",
+      subtitle: "Assigned studio team and scoped invitations for trusted local representatives.",
+    },
+    "after-handover": {
+      title: "Handover & Defects Liability",
+      subtitle: "Snagging items, defects-period tracking, warranties and close-out records.",
+    },
+    abroad: {
+      title: "Diaspora Oversight",
+      subtitle: "Timezone-aware reporting, remote walkthroughs and verification tools.",
+    },
+    profile: {
+      title: "Your Profile",
+      subtitle: "Contact preferences, notification channels and time zone settings.",
+    },
+  };
 
   const projectGroups = [
     {
-      title: "Your project",
+      title: "Project Record",
       items: projectTabs.filter((item) =>
-        ["overview", "milestones", "messages", "calendar", "documents", "people"].includes(item.id),
+        ["overview", "milestones", "documents", "calendar", "messages"].includes(item.id),
       ),
     },
     {
-      title: "Actions & records",
+      title: "Approvals & Cost",
       items: projectTabs.filter((item) =>
-        ["decisions", "money", "approvals", "selections", "changes", "after-handover"].includes(
+        ["decisions", "money", "changes", "selections", "approvals", "after-handover"].includes(
           item.id,
         ),
       ),
     },
-    ...(abroad
-      ? [
-          {
-            title: "Support",
-            items: projectTabs.filter((item) => item.id === "abroad"),
-          },
-        ]
-      : []),
+    {
+      title: "Team & Account",
+      items: [
+        ...projectTabs.filter((item) => ["people", "abroad"].includes(item.id)),
+        { id: "profile", label: "Profile", icon: UserRound },
+      ],
+    },
   ];
 
   return (
     <DashboardShell
-      groups={[
-        ...projectGroups,
-        {
-          title: "You",
-          items: [{ id: "profile", label: "Profile", icon: UserRound }],
-        },
-      ]}
+      groups={projectGroups}
       mobileItems={projectTabs.filter((item) =>
         ["overview", "milestones", "decisions", "money", "messages"].includes(item.id),
       )}
@@ -419,6 +473,22 @@ export function ClientDashboard({
         >
           <span className="font-semibold text-maroon">How to use this section: </span>
           {SECTION_GUIDANCE[section]}
+        </div>
+      ) : null}
+
+      {section !== "overview" ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-4">
+          <div>
+            <h2 className="font-display text-xl text-maroon sm:text-2xl">
+              {SECTION_META[section].title}
+            </h2>
+            <p className="mt-0.5 text-xs text-ink/65 sm:text-sm">
+              {SECTION_META[section].subtitle}
+            </p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setSection("overview")}>
+            Back to Overview
+          </Button>
         </div>
       ) : null}
 
