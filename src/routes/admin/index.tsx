@@ -9,7 +9,9 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  FileText,
   FolderKanban,
+  Globe,
   Hourglass,
   Inbox,
   LayoutDashboard,
@@ -21,6 +23,7 @@ import {
   Search,
   Users,
   UserRound,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +48,7 @@ import { StudioMessagesPanel } from "@/components/admin/messages-panel";
 import { CommunicationsInbox } from "@/components/admin/communications-inbox";
 import { ProjectExpensesPanel } from "@/components/admin/project-expenses-panel";
 import { StudioPaymentsPanel } from "@/components/admin/studio-payments-panel";
+import { AdminCmsStudio } from "@/components/admin/cms-studio";
 import { needsStudioReply } from "@/lib/messages";
 import { AfterHandoverPanel } from "@/components/admin/after-handover-panel";
 import { VariationsPanel } from "@/components/admin/variations-panel";
@@ -62,7 +66,14 @@ import {
   requestStaffAccess,
   revokeInvite,
   revokeStaff,
+  updateStaffPermissions,
 } from "@/lib/staff-access";
+import {
+  presetStaffPermissions,
+  resolveStaffPermissions,
+  STAFF_PERMISSION_OPTIONS,
+  type StaffPermissions,
+} from "@/lib/staff-access-rules";
 import { issueStatementForProject, releaseRetention } from "@/lib/staff-ops";
 import { listProjectDocuments, voidDocument } from "@/lib/invoice-server";
 import { KIND_LABEL } from "@/lib/invoices";
@@ -4003,9 +4014,16 @@ function AcceptInviteCard({
 function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<StaffRole>("staff");
+  const [grantPerms, setGrantPerms] = useState<StaffPermissions>(() =>
+    presetStaffPermissions("staff"),
+  );
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"staff" | "office_manager">("staff");
+  const [invitePerms, setInvitePerms] = useState<StaffPermissions>(() =>
+    presetStaffPermissions("staff"),
+  );
   const [inviteNote, setInviteNote] = useState("");
   const [inviteChannel, setInviteChannel] = useState<"email" | "whatsapp">("email");
   const [invitePhone, setInvitePhone] = useState("");
@@ -4030,41 +4048,96 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
     <Accordion>
       <AccordionItem title="Who can open the console" hint={`${members.length}`} defaultOpen>
         <p className="text-[12px] leading-relaxed text-ink/55">
-          Access is an allowlist keyed on the address a person signs in with. Office Managers
-          coordinate calls, visits, messages, and enquiries; money release, lifecycle changes, and
-          access administration remain admin-only.
+          Staff access is invite-only and scoped by permissions. Admins control every module and
+          CMS setting; Office Managers and Staff only see the workspaces granted to them below.
         </p>
 
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 space-y-2.5">
           {members.map((m) => (
             <li
               key={m.email}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white p-4"
+              className="rounded-xl border border-ink/10 bg-white p-4"
             >
-              <span className="min-w-0">
-                <span className="block text-[13px] text-maroon">{m.email}</span>
-                <span className="text-[11px] text-ink/50">
-                  {m.role === "office_manager" ? "Office Manager" : m.role} · since {m.since}
-                  {m.note ? ` · ${m.note}` : ""}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-medium text-maroon">{m.email}</span>
+                  <span className="text-[11px] text-ink/50">
+                    {m.role === "office_manager"
+                      ? "Office Manager"
+                      : m.role === "admin"
+                        ? "Admin"
+                        : "Staff"}{" "}
+                    · since {m.since}
+                    {m.note ? ` · ${m.note}` : ""}
+                  </span>
                 </span>
-              </span>
-              {isAdmin ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    void revokeStaff({ data: { email: m.email } })
-                      .then(() => {
-                        toast.success(`${m.email} removed.`);
-                        void refetch();
-                      })
-                      .catch((e: unknown) =>
-                        toast.error(e instanceof Error ? e.message : "Could not remove."),
-                      )
-                  }
-                >
-                  Remove
-                </Button>
+                {isAdmin && m.role !== "admin" ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      void revokeStaff({ data: { email: m.email } })
+                        .then(() => {
+                          toast.success(`${m.email} removed and active sessions revoked.`);
+                          void refetch();
+                        })
+                        .catch((e: unknown) =>
+                          toast.error(e instanceof Error ? e.message : "Could not remove."),
+                        )
+                    }
+                  >
+                    Remove &amp; revoke
+                  </Button>
+                ) : null}
+              </div>
+
+              {isAdmin && m.role !== "admin" ? (
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-ink/8 pt-3">
+                  {STAFF_PERMISSION_OPTIONS.map((opt) => {
+                    const enabled = m.permissions[opt.key];
+                    return (
+                      <label
+                        key={opt.key}
+                        title={opt.hint}
+                        className={cn(
+                          "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+                          enabled
+                            ? "border-maroon/30 bg-maroon/8 font-medium text-maroon"
+                            : "border-ink/12 bg-cream/40 text-ink/55",
+                        )}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={enabled}
+                          onChange={(e) => {
+                            const nextPerms: StaffPermissions = {
+                              ...m.permissions,
+                              [opt.key]: e.target.checked,
+                            };
+                            void updateStaffPermissions({
+                              data: {
+                                email: m.email,
+                                role: m.role === "office_manager" ? "office_manager" : "staff",
+                                permissions: nextPerms,
+                              },
+                            })
+                              .then(() => {
+                                toast.success(`Updated ${opt.label} for ${m.email}.`);
+                                void refetch();
+                              })
+                              .catch((err: unknown) =>
+                                toast.error(
+                                  err instanceof Error ? err.message : "Could not update permissions.",
+                                ),
+                              );
+                          }}
+                          className="size-3.5 accent-maroon"
+                        />
+                        {opt.label}
+                      </label>
+                    );
+                  })}
+                </div>
               ) : null}
             </li>
           ))}
@@ -4079,7 +4152,7 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@atro.ke"
+                placeholder="name@atroconstruction.co.ke"
                 className="mt-1"
               />
             </div>
@@ -4088,7 +4161,11 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
               <Select
                 id="st-role"
                 value={role}
-                onChange={(e) => setRole(e.target.value as StaffRole)}
+                onChange={(e) => {
+                  const nextRole = e.target.value as StaffRole;
+                  setRole(nextRole);
+                  setGrantPerms(presetStaffPermissions(nextRole));
+                }}
                 className="mt-1"
               >
                 <option value="staff">Staff</option>
@@ -4096,6 +4173,29 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
                 <option value="admin">Admin</option>
               </Select>
             </div>
+            {role !== "admin" ? (
+              <div className="sm:col-span-3">
+                <p className="text-[11px] font-medium text-ink/65">Allowed modules</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {STAFF_PERMISSION_OPTIONS.map((opt) => (
+                    <label
+                      key={opt.key}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs text-maroon"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={grantPerms[opt.key]}
+                        onChange={(e) =>
+                          setGrantPerms((p) => ({ ...p, [opt.key]: e.target.checked }))
+                        }
+                        className="size-3.5 accent-maroon"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="sm:col-span-2">
               <Label htmlFor="st-note">What they do</Label>
               <Input
@@ -4112,7 +4212,7 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
                 disabled={busy}
                 onClick={() => {
                   setBusy(true);
-                  void grantStaff({ data: { email, role, note } })
+                  void grantStaff({ data: { email, role, permissions: grantPerms, note } })
                     .then(() => {
                       toast.success(`${email} can now open the console.`);
                       setEmail("");
@@ -4153,9 +4253,48 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
                   type="email"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="name@atro.ke"
+                  placeholder="name@atroconstruction.co.ke"
                   className="mt-1"
                 />
+              </div>
+              <div>
+                <Label htmlFor="inv-role">Invited role</Label>
+                <Select
+                  id="inv-role"
+                  value={inviteRole}
+                  onChange={(e) => {
+                    const next = e.target.value === "office_manager" ? "office_manager" : "staff";
+                    setInviteRole(next);
+                    setInvitePerms(presetStaffPermissions(next));
+                  }}
+                  className="mt-1"
+                >
+                  <option value="staff">Staff (Site / Project)</option>
+                  <option value="office_manager">Office Manager</option>
+                </Select>
+              </div>
+              <div className="sm:col-span-3">
+                <p className="text-[11px] font-medium text-ink/65">
+                  Permissions granted on acceptance
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {STAFF_PERMISSION_OPTIONS.map((opt) => (
+                    <label
+                      key={opt.key}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs text-maroon"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={invitePerms[opt.key]}
+                        onChange={(e) =>
+                          setInvitePerms((p) => ({ ...p, [opt.key]: e.target.checked }))
+                        }
+                        className="size-3.5 accent-maroon"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
               </div>
               <div className="sm:col-span-2">
                 <Label htmlFor="inv-note">Why the console</Label>
@@ -4208,6 +4347,8 @@ function AccessPanel({ isAdmin }: { isAdmin: boolean }) {
                     void inviteStaff({
                       data: {
                         email: inviteEmail,
+                        role: inviteRole,
+                        permissions: invitePerms,
                         note: inviteNote,
                         channel: inviteChannel,
                         ...(inviteChannel === "whatsapp" ? { phone: invitePhone } : {}),
@@ -4439,6 +4580,30 @@ const TABS = [
     body: "Your studio identity and work context",
   },
   { id: "access", label: "Access", title: "Access", body: "Who can open the console" },
+  {
+    id: "cms-site",
+    label: "Site & Hero",
+    title: "Site & Hero CMS",
+    body: "Edit homepage hero, corporate identity, FAQs and client reviews",
+  },
+  {
+    id: "cms-projects",
+    label: "Work / Portfolio",
+    title: "Portfolio CMS",
+    body: "Add, edit and publish showcase projects on the public site",
+  },
+  {
+    id: "cms-services",
+    label: "Services",
+    title: "Services CMS",
+    body: "Edit service descriptions, deliverables and responsibility boundaries",
+  },
+  {
+    id: "cms-seo",
+    label: "SEO & Meta",
+    title: "SEO & Trust Health",
+    body: "Manage page titles, meta descriptions, search snippets and readiness checks",
+  },
 ] as const;
 
 type RoleState = {
@@ -4498,7 +4663,8 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
     roleState?.role === "admin";
   const isOwner = roleState?.role === "admin";
   const isAdmin = isOwner;
-  const canViewCalendar = isStaff;
+  const staffPerms = resolveStaffPermissions(roleState?.role ?? null, access?.permissions);
+  const canViewCalendar = isStaff && (isAdmin || staffPerms.calendar);
   const { data: myStaffProfile } = useQuery({
     queryKey: ["my-staff-profile"],
     queryFn: () => getMyStaffProfile({ data: undefined }),
@@ -4636,13 +4802,13 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
   const shellGroups = isOwner
     ? [
         {
-          title: "Executive view",
+          title: "Operations",
           items: [
+            { id: "overview", label: "Command Hub", icon: LayoutDashboard },
             { id: "work", label: "Admin priorities", icon: ClipboardList },
-            { id: "overview", label: "Portfolio", icon: LayoutDashboard },
             {
               id: "projects",
-              label: "Projects",
+              label: "Client builds",
               icon: FolderKanban,
               badge: all.length || undefined,
             },
@@ -4652,13 +4818,6 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
               icon: Inbox,
               badge: overview?.funnel.enquiriesNew || undefined,
             },
-          ],
-        },
-        {
-          title: "Controls",
-          items: [
-            { id: "payments", label: "Client payments", icon: Banknote },
-            { id: "funds", label: "Project funds", icon: Banknote },
             {
               id: "communications",
               label: "Client updates",
@@ -4667,6 +4826,22 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
                 messageThreads?.filter((thread) => needsStudioReply(thread.latestAuthorRole))
                   .length || undefined,
             },
+          ],
+        },
+        {
+          title: "CMS & Public Site",
+          items: [
+            { id: "cms-site", label: "Site & Hero", icon: FileText },
+            { id: "cms-projects", label: "Work / Portfolio", icon: FolderKanban },
+            { id: "cms-services", label: "Services", icon: Wrench },
+            { id: "cms-seo", label: "SEO & Meta", icon: Globe },
+          ],
+        },
+        {
+          title: "Finance & Access",
+          items: [
+            { id: "payments", label: "Client payments", icon: Banknote },
+            { id: "funds", label: "Project funds", icon: Banknote },
             { id: "access", label: "Access", icon: Users },
           ],
         },
@@ -4676,68 +4851,101 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
           title: "Operations",
           items: [
             { id: "overview", label: "Today", icon: LayoutDashboard },
-            {
-              id: "projects",
-              label: "Projects",
-              icon: FolderKanban,
-              badge: all.length || undefined,
-            },
-            { id: "payments", label: "Payments", icon: Banknote },
+            ...(staffPerms.projects
+              ? [
+                  {
+                    id: "projects",
+                    label: "Projects",
+                    icon: FolderKanban,
+                    badge: all.length || undefined,
+                  },
+                ]
+              : []),
+            ...(staffPerms.payments
+              ? [{ id: "payments", label: "Payments", icon: Banknote }]
+              : []),
             ...(canViewCalendar
               ? [{ id: "calendar", label: "Calendar", icon: CalendarClock }]
               : []),
-            {
-              id: "communications",
-              label: "Client updates",
-              icon: MessageSquare,
-              badge:
-                messageThreads?.filter((thread) => needsStudioReply(thread.latestAuthorRole))
-                  .length || undefined,
-            },
+            ...(staffPerms.communications
+              ? [
+                  {
+                    id: "communications",
+                    label: "Client updates",
+                    icon: MessageSquare,
+                    badge:
+                      messageThreads?.filter((thread) =>
+                        needsStudioReply(thread.latestAuthorRole),
+                      ).length || undefined,
+                  },
+                ]
+              : []),
             { id: "profile", label: "My profile", icon: UserRound },
-            {
-              id: "enquiries",
-              label: "New leads",
-              icon: Inbox,
-              badge: staffToday?.newEnquiries || undefined,
-            },
+            ...(staffPerms.enquiries
+              ? [
+                  {
+                    id: "enquiries",
+                    label: "New leads",
+                    icon: Inbox,
+                    badge: staffToday?.newEnquiries || undefined,
+                  },
+                ]
+              : []),
           ],
         },
       ];
   const mobileItems = (
     isOwner
       ? [
-          { id: "work", label: "Priorities", icon: ClipboardList },
-          { id: "overview", label: "Portfolio", icon: LayoutDashboard },
-          { id: "projects", label: "Projects", icon: FolderKanban, badge: all.length || undefined },
-          { id: "payments", label: "Payments", icon: Banknote },
+          { id: "overview", label: "Hub", icon: LayoutDashboard },
+          { id: "projects", label: "Builds", icon: FolderKanban, badge: all.length || undefined },
+          { id: "cms-site", label: "CMS", icon: FileText },
           {
             id: "enquiries",
             label: "Leads",
             icon: Inbox,
             badge: overview?.funnel.enquiriesNew || undefined,
           },
-          { id: "funds", label: "Funds", icon: Banknote },
         ]
       : [
           { id: "overview", label: "Today", icon: LayoutDashboard },
-          { id: "projects", label: "Projects", icon: FolderKanban, badge: all.length || undefined },
-          { id: "payments", label: "Payments", icon: Banknote },
+          ...(staffPerms.projects
+            ? [
+                {
+                  id: "projects",
+                  label: "Projects",
+                  icon: FolderKanban,
+                  badge: all.length || undefined,
+                },
+              ]
+            : []),
+          ...(staffPerms.payments
+            ? [{ id: "payments", label: "Payments", icon: Banknote }]
+            : []),
           ...(canViewCalendar ? [{ id: "calendar", label: "Calendar", icon: CalendarClock }] : []),
-          {
-            id: "communications",
-            label: "Updates",
-            icon: MessageSquare,
-            badge:
-              messageThreads?.filter((thread) => needsStudioReply(thread.latestAuthorRole))
-                .length || undefined,
-          },
-          {
-            id: "enquiries",
-            label: "Leads",
-            icon: Inbox,
-            badge: staffToday?.newEnquiries || undefined,
-          },
+          ...(staffPerms.communications
+            ? [
+                {
+                  id: "communications",
+                  label: "Updates",
+                  icon: MessageSquare,
+                  badge:
+                    messageThreads?.filter((thread) =>
+                      needsStudioReply(thread.latestAuthorRole),
+                    ).length || undefined,
+                },
+              ]
+            : []),
+          ...(staffPerms.enquiries
+            ? [
+                {
+                  id: "enquiries",
+                  label: "Leads",
+                  icon: Inbox,
+                  badge: staffToday?.newEnquiries || undefined,
+                },
+              ]
+            : []),
         ]
   ).slice(0, 4);
 
@@ -4902,7 +5110,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
         />
       ) : null}
 
-      {view === "communications" && isStaff ? (
+      {view === "communications" && (isAdmin || staffPerms.communications) ? (
         <CommunicationsInbox
           threads={messageThreads ?? []}
           isLoading={messageThreadsLoading}
@@ -4964,7 +5172,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
         />
       ) : null}
 
-      {view === "enquiries" ? (
+      {view === "enquiries" && (isAdmin || staffPerms.enquiries) ? (
         <EnquiriesInbox
           statusFilter={enquiryStatusFilter}
           onStatusFilterChange={setEnquiryStatusFilter}
@@ -4974,6 +5182,10 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
       ) : null}
 
       {view === "access" && isAdmin ? <AccessPanel isAdmin={isAdmin} /> : null}
+      {view === "cms-site" && isAdmin ? <AdminCmsStudio section="site" /> : null}
+      {view === "cms-projects" && isAdmin ? <AdminCmsStudio section="projects" /> : null}
+      {view === "cms-services" && isAdmin ? <AdminCmsStudio section="services" /> : null}
+      {view === "cms-seo" && isAdmin ? <AdminCmsStudio section="seo" /> : null}
 
       {view === "projects" && selected ? (
         <ProjectDetail

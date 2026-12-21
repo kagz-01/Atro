@@ -14,15 +14,29 @@ import {
   demotesLastAdmin,
   grantDemotesAdmin,
   inviteRefusal,
+  inviteRoleAfterAccept,
   isStaffRole,
-  roleAfterAccept,
+  presetStaffPermissions,
+  resolveStaffPermissions,
+  type StaffPermissions,
 } from "@/lib/staff-access-rules";
 import { lookupRole, normaliseEmail, type StaffRole } from "@/lib/staff";
 import { toE164 } from "@/lib/phone";
 
+const PermissionsInput = z
+  .object({
+    projects: z.boolean(),
+    enquiries: z.boolean(),
+    calendar: z.boolean(),
+    communications: z.boolean(),
+    payments: z.boolean(),
+  })
+  .optional();
+
 export type StaffMember = {
   email: string;
   role: StaffRole;
+  permissions: StaffPermissions;
   note: string;
   since: string;
 };
@@ -39,6 +53,8 @@ export type StaffRequest = {
 export type StaffInvite = {
   id: string;
   email: string;
+  intendedRole: StaffRole;
+  permissions: StaffPermissions;
   note: string;
   invitedBy: string;
   createdAt: string;
@@ -56,6 +72,18 @@ export const getMyAccess = createServerFn({ method: "GET" })
     // greeting must never render a blank.
     const email = normaliseEmail(row[0]?.email) || normaliseEmail(context.email);
     const role = await lookupRole(sql, email);
+    let rawPermissions: unknown = null;
+    if (role && role !== "admin") {
+      try {
+        const permRows = await sql<{ permissions: unknown }>`
+          select permissions from client_role where lower(email) = ${email} limit 1
+        `;
+        rawPermissions = permRows[0]?.permissions ?? null;
+      } catch {
+        rawPermissions = null;
+      }
+    }
+    const permissions = resolveStaffPermissions(role, rawPermissions);
     const pending = await sql<{ n: number }>`
       select count(*) as n from staff_request
       where email = ${email} and status = 'pending'
@@ -65,6 +93,7 @@ export const getMyAccess = createServerFn({ method: "GET" })
       email,
       name: row[0]?.name ?? "",
       role,
+      permissions,
       requested: Number(pending[0]?.n ?? 0) > 0,
     };
   });
@@ -99,9 +128,22 @@ export const requestStaffAccess = createServerFn({ method: "POST" })
 export const listStaff = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin("grant-access");
   const sql = await getSql();
-  const members = await sql<{ email: string; role: string; note: string; created_at: unknown }>`
-    select email, role, note, created_at from client_role order by created_at
-  `;
+  let members: {
+    email: string;
+    role: string;
+    permissions?: unknown;
+    note: string;
+    created_at: unknown;
+  }[];
+  try {
+    members = await sql`
+      select email, role, permissions, note, created_at from client_role order by created_at
+    `;
+  } catch {
+    members = await sql`
+      select email, role, note, created_at from client_role order by created_at
+    `;
+  }
   const requests = await sql<{
     id: string;
     email: string;
@@ -113,16 +155,26 @@ export const listStaff = createServerFn({ method: "GET" }).handler(async () => {
     select id, email, name, note, status, created_at
     from staff_request where status = 'pending' order by created_at
   `;
-  const invites = await sql<{
+  let invites: {
     id: string;
     email: string;
+    intended_role?: string;
+    permissions?: unknown;
     note: string;
     invited_by: string;
     created_at: unknown;
-  }>`
-    select id, email, note, invited_by, created_at
-    from staff_invite where status = 'pending' order by created_at
-  `;
+  }[];
+  try {
+    invites = await sql`
+      select id, email, intended_role, permissions, note, invited_by, created_at
+      from staff_invite where status = 'pending' order by created_at
+    `;
+  } catch {
+    invites = await sql`
+      select id, email, note, invited_by, created_at
+      from staff_invite where status = 'pending' order by created_at
+    `;
+  }
 
   const listedMembers = members.map((member) => {
     if (!isStaffRole(member.role)) {
@@ -131,6 +183,7 @@ export const listStaff = createServerFn({ method: "GET" }).handler(async () => {
     return {
       email: member.email,
       role: member.role,
+      permissions: resolveStaffPermissions(member.role, member.permissions),
       note: member.note,
       since: new Date(String(member.created_at)).toISOString().slice(0, 10),
     };
@@ -146,13 +199,19 @@ export const listStaff = createServerFn({ method: "GET" }).handler(async () => {
       status: r.status,
       createdAt: new Date(String(r.created_at)).toISOString(),
     })),
-    invites: invites.map((i) => ({
-      id: i.id,
-      email: i.email,
-      note: i.note,
-      invitedBy: i.invited_by,
-      createdAt: new Date(String(i.created_at)).toISOString(),
-    })),
+    invites: invites.map((i) => {
+      const intendedRole: StaffRole =
+        i.intended_role && isStaffRole(i.intended_role) ? i.intended_role : "staff";
+      return {
+        id: i.id,
+        email: i.email,
+        intendedRole,
+        permissions: resolveStaffPermissions(intendedRole, i.permissions),
+        note: i.note,
+        invitedBy: i.invited_by,
+        createdAt: new Date(String(i.created_at)).toISOString(),
+      };
+    }),
   };
 });
 
@@ -161,6 +220,7 @@ export const grantStaff = createServerFn({ method: "POST" })
     z.object({
       email: z.string().trim().email(),
       role: z.enum(["staff", "office_manager", "admin"]).default("staff"),
+      permissions: PermissionsInput,
       note: z.string().trim().max(160).default(""),
     }),
   )
@@ -192,11 +252,25 @@ export const grantStaff = createServerFn({ method: "POST" })
       throw new Error("That is the last admin. Promote someone else first.");
     }
 
-    await sql`
-      insert into client_role (email, role, note)
-      values (${email}, ${data.role}, ${data.note})
-      on conflict (email) do update set role = excluded.role, note = excluded.note
-    `;
+    const perms = data.permissions ?? presetStaffPermissions(data.role);
+    const permsJson = JSON.stringify(perms);
+
+    try {
+      await sql`
+        insert into client_role (email, role, permissions, note)
+        values (${email}, ${data.role}, ${permsJson}::jsonb, ${data.note})
+        on conflict (email) do update set
+          role = excluded.role,
+          permissions = excluded.permissions,
+          note = excluded.note
+      `;
+    } catch {
+      await sql`
+        insert into client_role (email, role, note)
+        values (${email}, ${data.role}, ${data.note})
+        on conflict (email) do update set role = excluded.role, note = excluded.note
+      `;
+    }
     await sql`
       insert into studio_contact (email, label)
       values (${email}, ${email})
@@ -231,6 +305,16 @@ export const revokeStaff = createServerFn({ method: "POST" })
 
     await sql`delete from client_role where lower(email) = ${email}`;
     await sql`update studio_contact set active = false where lower(email) = ${email}`;
+    // Immediately revoke any active sessions for the removed staff account
+    // (TouchDesk pattern) so access stops without waiting for cookie expiry.
+    try {
+      await sql`
+        delete from "session"
+        where "userId" in (select id from "user" where lower(email) = ${email})
+      `;
+    } catch {
+      // Session table may not exist in minimal unit-test stubs.
+    }
     await sql`
       update staff_request set status = 'declined', decided_by = ${admin.email}, decided_at = now()
       where email = ${email} and status = 'pending'
@@ -241,6 +325,37 @@ export const revokeStaff = createServerFn({ method: "POST" })
     await sql`
       update staff_invite set status = 'revoked', responded_at = now()
       where lower(email) = ${email} and status = 'pending'
+    `;
+    return { ok: true as const, email };
+  });
+
+export const updateStaffPermissions = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      email: z.string().trim().email(),
+      role: z.enum(["staff", "office_manager"]),
+      permissions: z.object({
+        projects: z.boolean(),
+        enquiries: z.boolean(),
+        calendar: z.boolean(),
+        communications: z.boolean(),
+        payments: z.boolean(),
+      }),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin("grant-access");
+    const sql = await getSql();
+    const email = normaliseEmail(data.email);
+    const currentRole = await lookupRole(sql, email);
+    if (currentRole === "admin") {
+      throw new Error("Admin permissions cannot be restricted from this control.");
+    }
+    const permsJson = JSON.stringify(data.permissions);
+    await sql`
+      update client_role
+      set role = ${data.role}, permissions = ${permsJson}::jsonb
+      where lower(email) = ${email}
     `;
     return { ok: true as const, email };
   });
@@ -258,6 +373,8 @@ export const inviteStaff = createServerFn({ method: "POST" })
   .validator(
     z.object({
       email: z.string().trim().email(),
+      role: z.enum(["staff", "office_manager"]).default("staff"),
+      permissions: PermissionsInput,
       note: z.string().trim().max(160).default(""),
       channel: z.enum(["email", "whatsapp"]).default("email"),
       phone: z.string().trim().optional(),
@@ -286,22 +403,42 @@ export const inviteStaff = createServerFn({ method: "POST" })
     const refusal = inviteRefusal({ alreadyStaff: Boolean(currentRole) });
     if (refusal) throw new Error(refusal);
 
+    const permsJson = JSON.stringify(data.permissions ?? presetStaffPermissions(data.role));
     const existing = await sql<{ id: string }>`
       select id from staff_invite
       where lower(email) = ${email} and status = 'pending'
     `;
     const resent = Boolean(existing[0]);
     if (existing[0]) {
-      await sql`
-        update staff_invite
-        set note = ${data.note}, invited_by = ${admin.email}, created_at = now()
-        where id = ${existing[0].id}
-      `;
+      try {
+        await sql`
+          update staff_invite
+          set note = ${data.note},
+              invited_by = ${admin.email},
+              intended_role = ${data.role},
+              permissions = ${permsJson}::jsonb,
+              created_at = now()
+          where id = ${existing[0].id}
+        `;
+      } catch {
+        await sql`
+          update staff_invite
+          set note = ${data.note}, invited_by = ${admin.email}, created_at = now()
+          where id = ${existing[0].id}
+        `;
+      }
     } else {
-      await sql`
-        insert into staff_invite (email, invited_by, note)
-        values (${email}, ${admin.email}, ${data.note})
-      `;
+      try {
+        await sql`
+          insert into staff_invite (email, invited_by, note, intended_role, permissions)
+          values (${email}, ${admin.email}, ${data.note}, ${data.role}, ${permsJson}::jsonb)
+        `;
+      } catch {
+        await sql`
+          insert into staff_invite (email, invited_by, note)
+          values (${email}, ${admin.email}, ${data.note})
+        `;
+      }
     }
 
     const { staffInviteUrl, staffInviteWhatsAppUrl, sendStaffInviteEmail } =
@@ -387,22 +524,47 @@ export const acceptMyInvite = createServerFn({ method: "POST" })
     if (!email) throw new Error("Your session has no email address.");
 
     const sql = await getSql();
-    const invite = await sql<{
+    let invite: {
       id: string;
       invited_by: string;
       note: string;
-    }>`
-      select id, invited_by, note from staff_invite
-      where lower(email) = ${email} and status = 'pending'
-    `;
+      intended_role?: string;
+      permissions?: unknown;
+    }[];
+    try {
+      invite = await sql`
+        select id, invited_by, note, intended_role, permissions from staff_invite
+        where lower(email) = ${email} and status = 'pending'
+      `;
+    } catch {
+      invite = await sql`
+        select id, invited_by, note from staff_invite
+        where lower(email) = ${email} and status = 'pending'
+      `;
+    }
     if (!invite[0]) throw new Error("That invitation is no longer open.");
 
-    const role = roleAfterAccept(await lookupRole(sql, email));
-    await sql`
-      insert into client_role (email, role, note)
-      values (${email}, ${role}, ${invite[0].note || `Invited by ${invite[0].invited_by}`})
-      on conflict (email) do nothing
-    `;
+    const intendedRole: StaffRole =
+      invite[0].intended_role && isStaffRole(invite[0].intended_role)
+        ? invite[0].intended_role
+        : "staff";
+    const role = inviteRoleAfterAccept(await lookupRole(sql, email), intendedRole);
+    const perms = resolveStaffPermissions(role, invite[0].permissions);
+    const permsJson = JSON.stringify(perms);
+
+    try {
+      await sql`
+        insert into client_role (email, role, permissions, note)
+        values (${email}, ${role}, ${permsJson}::jsonb, ${invite[0].note || `Invited by ${invite[0].invited_by}`})
+        on conflict (email) do nothing
+      `;
+    } catch {
+      await sql`
+        insert into client_role (email, role, note)
+        values (${email}, ${role}, ${invite[0].note || `Invited by ${invite[0].invited_by}`})
+        on conflict (email) do nothing
+      `;
+    }
     await sql`
       insert into studio_contact (email, label)
       values (${email}, ${email})

@@ -72,3 +72,91 @@ export function inviteRefusal(input: { alreadyStaff: boolean }): string | null {
 export function roleAfterAccept(currentRole: StaffRole | null): StaffRole {
   return currentRole ?? "staff";
 }
+
+export type StaffPermission =
+  | "projects"
+  | "enquiries"
+  | "calendar"
+  | "communications"
+  | "payments";
+
+export type StaffPermissions = Record<StaffPermission, boolean>;
+
+export const STAFF_PERMISSION_OPTIONS: {
+  key: StaffPermission;
+  label: string;
+  hint: string;
+}[] = [
+  { key: "projects", label: "Projects", hint: "View assigned/active builds, milestones & evidence" },
+  { key: "enquiries", label: "New leads", hint: "Review and follow up on incoming enquiries" },
+  { key: "calendar", label: "Calendar", hint: "Shared studio schedule, calls & site visits" },
+  { key: "communications", label: "Client updates", hint: "Project message threads with clients" },
+  { key: "payments", label: "Payments (view)", hint: "Read per-client project payment status" },
+];
+
+export function presetStaffPermissions(role: StaffRole): StaffPermissions {
+  if (role === "admin") {
+    return {
+      projects: true,
+      enquiries: true,
+      calendar: true,
+      communications: true,
+      payments: true,
+    };
+  }
+  if (role === "office_manager") {
+    return {
+      projects: true,
+      enquiries: true,
+      calendar: true,
+      communications: true,
+      payments: false,
+    };
+  }
+  return {
+    projects: true,
+    enquiries: false,
+    calendar: true,
+    communications: true,
+    payments: false,
+  };
+}
+
+export function resolveStaffPermissions(
+  role: StaffRole | null,
+  raw: unknown,
+): StaffPermissions {
+  if (!role) {
+    return {
+      projects: false,
+      enquiries: false,
+      calendar: false,
+      communications: false,
+      payments: false,
+    };
+  }
+  if (role === "admin") return presetStaffPermissions("admin");
+  const defaults = presetStaffPermissions(role);
+  if (!raw || typeof raw !== "object") return defaults;
+  const obj = raw as Record<string, unknown>;
+  const hasAnyKey = STAFF_PERMISSION_OPTIONS.some((o) => typeof obj[o.key] === "boolean");
+  if (!hasAnyKey) return defaults;
+  return {
+    projects: typeof obj.projects === "boolean" ? obj.projects : defaults.projects,
+    enquiries: typeof obj.enquiries === "boolean" ? obj.enquiries : defaults.enquiries,
+    calendar: typeof obj.calendar === "boolean" ? obj.calendar : defaults.calendar,
+    communications:
+      typeof obj.communications === "boolean" ? obj.communications : defaults.communications,
+    payments: typeof obj.payments === "boolean" ? obj.payments : defaults.payments,
+  };
+}
+
+export function inviteRoleAfterAccept(
+  currentRole: StaffRole | null,
+  intendedRole: StaffRole = "staff",
+): StaffRole {
+  if (!currentRole) return intendedRole;
+  if (currentRole === "admin") return "admin";
+  if (currentRole === "office_manager" && intendedRole === "staff") return "office_manager";
+  return intendedRole;
+}
