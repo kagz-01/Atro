@@ -2,13 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { CtaBand } from "@/components/page-hero";
+import { TestimonialMarquee } from "@/components/marquee";
 import { PortalPreview } from "@/components/portal-preview";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
+import { PracticeDossier, TrustTicker } from "@/components/trust-strip";
 import { Button } from "@/components/ui/button";
 import { useRevealOnScroll } from "@/hooks/use-reveal";
 import { SplitText } from "@/components/scroll-effects";
 import { COMPANY, featuredProjects, MYHARDWARE_URL, PROJECTS, SERVICES, SERVICE_CATEGORIES, ZONES } from "@/lib/site";
+import { usePublishedCms } from "@/lib/use-published-cms";
 import { useSiteStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -27,20 +30,59 @@ export const Route = createFileRoute("/")({
   }),
 });
 
+const HOME_FAQS = [
+  {
+    q: "Do I need drawings or a plot before contacting ATRO?",
+    a: "No. You can start at the idea or feasibility stage, with an existing plot, or with completed drawings ready for cost planning and construction.",
+  },
+  {
+    q: "How does ATRO price a project without guessing from square metres?",
+    a: "We do not generate instant whole-build totals from floor area alone. Project pricing follows a defined brief, site assessment, measured quantities (BOQ), stated exclusions, and current supplier quotations.",
+  },
+  {
+    q: "How do diaspora clients follow progress and approve payments?",
+    a: "Diaspora clients use the same project record with timezone-aware scheduling, weekly written Friday updates with dated photographs, recorded portal approvals, and milestone-linked payments.",
+  },
+  {
+    q: "Can I involve a local family member or adviser on my project?",
+    a: "Yes. Through the portal's Project Circle, owners can invite a local representative to a single named project to read updates, request site visits, and submit recommendations while keeping final approvals and payments with the owner.",
+  },
+  {
+    q: "How can I verify ATRO before committing?",
+    a: "You can review our verification guide, check public Kenyan registers (NCA, BORAQS, EBK, BRS), visit our Nairobi office, or use our browser-only red-flag checker.",
+  },
+] as const;
+
 function Home() {
   const diaspora = useSiteStore((s) => s.diasporaMode);
+  const cms = usePublishedCms();
   const featured = featuredProjects();
+  const cmsFeatured = cms.projects
+    .filter((p) => p.featured)
+    .map((p) => {
+      const existing = PROJECTS.find((item) => item.slug === p.slug);
+      return {
+        ...p,
+        featured: Boolean(p.featured),
+        gallery: existing?.gallery ?? [{ src: p.image, alt: p.name }],
+      };
+    });
+  const displayProjects = cmsFeatured.length > 0 ? cmsFeatured : featured;
 
   return (
     <>
-      <Hero />
+      <Hero hero={cms.hero} />
+      <PracticeDossier />
       {diaspora ? <DiasporaBanner /> : null}
-      <Proof projects={featured} />
+      <Proof projects={displayProjects} />
       <HowWeWork />
-      <Services />
+      <Services servicesOverride={cms.services} />
+      <TrustTicker />
       <PortalPreview experience="kenya" />
+      <TestimonialMarquee reviews={cms.reviews} />
       <Tools />
       <MyHardwareFeature />
+      <HomeFaq faqs={cms.faqs} />
       <CtaBand />
       <script
         type="application/ld+json"
@@ -49,9 +91,10 @@ function Home() {
             "@context": "https://schema.org",
             "@type": "GeneralContractor",
             name: COMPANY.name,
-            url: "https://atro.ke",
+            url: "https://atroconstruction.co.ke",
             email: COMPANY.email,
             telephone: COMPANY.phoneTel,
+            openingHours: "Mo-Sa 08:30-17:30",
             address: {
               "@type": "PostalAddress",
               addressLocality: "Nairobi",
@@ -62,16 +105,34 @@ function Home() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: cms.faqs.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: item.a,
+              },
+            })),
+          }),
+        }}
+      />
     </>
   );
 }
 
 /* ─── Hero ─── */
-function Hero() {
+function Hero({ hero }: { hero: ReturnType<typeof usePublishedCms>["hero"] }) {
+  const eyebrowParts = hero.eyebrow.split("/");
   return (
     <section className="relative flex min-h-[70svh] items-center overflow-hidden bg-maroon md:min-h-[76svh]">
       <img
-        src="/catalog/images/hero.webp"
+        src={hero.image || "/catalog/images/hero.webp"}
         alt=""
         className="absolute inset-0 size-full object-cover object-[62%_center]"
         fetchPriority="high"
@@ -86,16 +147,23 @@ function Hero() {
         <div className="grid items-end gap-8 lg:grid-cols-1 lg:gap-12">
           <div className="max-w-[760px]">
             <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-paper drop-shadow-[0_1px_5px_rgba(0,0,0,0.95)] sm:text-xs">
-              Nairobi, Kenya <span className="mx-2 text-paper/75">/</span> Design · Cost planning ·
-              Construction
+              {eyebrowParts.length > 1 ? (
+                <>
+                  {eyebrowParts[0].trim()}{" "}
+                  <span className="mx-2 text-paper/75">/</span>{" "}
+                  {eyebrowParts.slice(1).join("/").trim()}
+                </>
+              ) : (
+                hero.eyebrow
+              )}
             </p>
 
-            <h1 className="max-w-[620px] font-display text-[2.2rem] leading-[0.9] tracking-[-0.05em] text-white sm:text-[2.7rem] md:text-[3.2rem] lg:text-[3.7rem]">
-              Design, cost planning and construction. One team.
+            <h1 className="max-w-[660px] font-display text-[2.2rem] leading-[0.94] tracking-[-0.045em] text-white sm:text-[2.7rem] md:text-[3.2rem] lg:text-[3.7rem]">
+              {hero.title}
             </h1>
 
-            <p className="mt-5 max-w-[520px] text-base leading-relaxed text-white/80 sm:text-lg">
-              We coordinate homes, offices and institutional projects across Kenya from the first plan to handover—with clear scope, practical costs and progress you can follow.
+            <p className="mt-5 max-w-[580px] text-base leading-relaxed text-white/80 sm:text-lg">
+              {hero.lede}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -103,14 +171,14 @@ function Hero() {
                 to="/start"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon transition-all duration-300 hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
               >
-                Start a project
+                {hero.primaryCtaLabel}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 to="/projects"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-all duration-300 hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                Explore our work
+                {hero.secondaryCtaLabel}
                 <ArrowUpRight className="size-4" aria-hidden />
               </Link>
             </div>
@@ -177,7 +245,7 @@ function HowWeWork() {
             Watch the design take shape on site.
           </h2>
           <p className="mt-3 text-sm text-ink/65 sm:text-base">
-            {project.name} · {project.location}
+            {project.name} · {project.location} · Dated design intent and site progress records
           </p>
         </div>
 
@@ -284,11 +352,14 @@ function Proof({ projects }: { projects: ReturnType<typeof featuredProjects> }) 
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">Selected work</p>
             <SplitText
-              text="Evidence, not slogans."
+              text="Project records, clearly labelled."
               tag="h2"
               className="mt-3 font-display text-[2.2rem] text-maroon md:text-[2.9rem]"
               delay={100}
             />
+            <p className="mt-2 max-w-2xl text-sm text-ink/65">
+              Each project card distinguishes active sites, work in design, completed builds and illustrative concepts.
+            </p>
           </div>
           <Link
             to="/projects"
@@ -320,12 +391,19 @@ function Proof({ projects }: { projects: ReturnType<typeof featuredProjects> }) 
 }
 
 /* ─── Services ─── */
-function Services() {
+function Services({
+  servicesOverride,
+}: {
+  servicesOverride?: ReturnType<typeof usePublishedCms>["services"];
+}) {
   const { ref, revealed } = useRevealOnScroll();
 
   const featuredServices = SERVICE_CATEGORIES.flatMap((category) => {
-    const service = SERVICES.find((item) => item.category === category.id);
-    return service ? [{ category, service }] : [];
+    const base = SERVICES.find((item) => item.category === category.id);
+    if (!base) return [];
+    const override = servicesOverride?.find((s) => s.slug === base.slug);
+    const service = override ? { ...base, title: override.title, lede: override.lede } : base;
+    return [{ category, service }];
   });
 
   return (
@@ -458,10 +536,10 @@ function Tools() {
         <div ref={ref} className={cn("reveal-on-scroll mx-auto mb-12 max-w-3xl text-center", revealed && "revealed")}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">Decision support</p>
           <h2 className="mt-3 font-display text-[2.2rem] text-maroon md:text-[2.9rem]">
-            Decide with data, not guesses.
+            Reference tools with clear sources and limits.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-ink/70">
-            Free tools to check dated material prices, delivery coverage and project quantities.
+            Free planning tools to review dated material-price references, check county coverage and structure draft quantities before formal pricing.
           </p>
         </div>
 
@@ -485,6 +563,63 @@ function Tools() {
               </Link>
             </Reveal>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Home FAQ ─── */
+function HomeFaq({ faqs }: { faqs: ReturnType<typeof usePublishedCms>["faqs"] }) {
+  return (
+    <section id="faq" aria-labelledby="home-faq-heading" className="scroll-mt-24 bg-paper py-14 md:py-16">
+      <div className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16">
+        <div className="grid gap-8 lg:grid-cols-[0.42fr_0.58fr] lg:gap-12">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+              Common questions
+            </p>
+            <h2 id="home-faq-heading" className="mt-2 font-display text-[2rem] leading-tight text-maroon md:text-[2.5rem]">
+              Clear answers before you commit.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink/70 sm:text-base">
+              How ATRO scopes projects, handles pricing assumptions, coordinates diaspora builds
+              and supports independent verification.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <Link
+                to="/verify"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-burgundy hover:text-maroon"
+              >
+                Verification guide <ArrowUpRight className="size-3.5" aria-hidden />
+              </Link>
+              <Link
+                to="/fees"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-burgundy hover:text-maroon"
+              >
+                Fees &amp; payment terms <ArrowUpRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+          </div>
+
+          <div className="divide-y divide-line/70 rounded-2xl border border-line/70 bg-cream px-5 sm:px-7">
+            {faqs.map((item) => (
+              <details key={item.q} className="group py-4 sm:py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-medium text-maroon marker:hidden">
+                  <span className="text-sm sm:text-base">{item.q}</span>
+                  <span
+                    className="shrink-0 text-lg text-gold transition-transform group-open:rotate-45"
+                    aria-hidden
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2.5 pr-6 text-xs leading-relaxed text-ink/75 sm:text-sm">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>

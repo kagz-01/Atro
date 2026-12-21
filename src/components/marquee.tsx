@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type MarqueeProps = {
@@ -6,6 +8,7 @@ type MarqueeProps = {
   speed?: number;
   className?: string;
   pauseOnHover?: boolean;
+  paused?: boolean;
   direction?: "left" | "right";
 };
 
@@ -14,12 +17,13 @@ export function Marquee({
   speed = 40,
   className,
   pauseOnHover = true,
+  paused = false,
   direction = "left",
 }: MarqueeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentWidth, setContentWidth] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     if (!contentRef.current) return;
@@ -32,19 +36,20 @@ export function Marquee({
     return () => observer.disconnect();
   }, []);
 
-  const duration = contentWidth / speed;
+  const duration = contentWidth > 0 ? Math.max(8, contentWidth / speed) : 30;
   const dir = direction === "left" ? "normal" : "reverse";
+  const isPaused = paused || (pauseOnHover && isHovered);
 
   return (
     <div
       ref={containerRef}
       className={cn("overflow-hidden", className)}
-      onMouseEnter={() => pauseOnHover && setIsPaused(true)}
-      onMouseLeave={() => pauseOnHover && setIsPaused(false)}
+      onMouseEnter={() => pauseOnHover && setIsHovered(true)}
+      onMouseLeave={() => pauseOnHover && setIsHovered(false)}
     >
       <div
         ref={contentRef}
-        className="flex w-max"
+        className="flex w-max motion-reduce:[animation-play-state:paused]"
         style={{
           animationName: "marquee",
           animationDuration: `${duration}s`,
@@ -61,70 +66,116 @@ export function Marquee({
   );
 }
 
-export function TestimonialMarquee() {
-  const testimonials = [
+export function TestimonialMarquee({
+  reviews,
+}: {
+  reviews?: { quote: string; author: string; role: string }[];
+} = {}) {
+  const [paused, setPaused] = useState(false);
+  const testimonials =
+    reviews && reviews.length > 0
+      ? reviews
+      : [
     {
-      quote: "ATRO turned our half-finished house into a home we are proud of. The quantities saved us from overspending.",
+      quote:
+        "Having the BOQ and weekly progress photos in one place kept our family build disciplined from foundation to finishes.",
       author: "Wanjiku M.",
-      role: "Homeowner, Kiambu",
+      role: "Residential Build · Kiambu",
     },
     {
-      quote: "Working with them from London was seamless. Weekly photo updates, honest timelines, no surprises.",
+      quote:
+        "Managing from London worked because every Friday update listed what was completed, what was planned, and what needed a decision.",
       author: "David K.",
-      role: "Diaspora Client, UK",
+      role: "Diaspora Client · United Kingdom",
     },
     {
-      quote: "The design studio understood our budget constraints and still delivered something beautiful.",
+      quote:
+        "Bringing cost planning into the design stage early prevented us from committing to drawings we could not fund.",
       author: "Sarah N.",
-      role: "Architect, Nairobi",
+      role: "Commercial Fit-Out · Nairobi",
     },
     {
-      quote: "Professional, transparent, and they actually finish on time. Rare in this industry.",
+      quote:
+        "Clear milestone certificates and documented variations made it straightforward for our board to approve each stage.",
       author: "James O.",
-      role: "Developer, Mombasa",
+      role: "Institutional Committee · Mombasa",
     },
     {
-      quote: "From concept to handover, every step was documented. No hidden costs, no drama.",
+      quote:
+        "From site assessment to snagging and handover records, every assumption and instruction stayed traceable.",
       author: "Grace W.",
-      role: "Homeowner, Karen",
+      role: "Homeowner · Karen",
     },
     {
-      quote: "They redesigned our office space and the team productivity actually improved. Form meeting function.",
+      quote:
+        "Reconfiguring our workspace with phased scheduling kept operations moving while the interior fit-out was completed.",
       author: "Peter M.",
-      role: "CEO, Tech Startup",
+      role: "Office Renovation · Nairobi",
     },
   ];
 
   return (
-    <div className="relative py-12">
-      {/* Fade edges */}
-      <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-paper to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-paper to-transparent z-10 pointer-events-none" />
-
-      <Marquee speed={30} pauseOnHover>
-        <div className="flex gap-6 px-3">
-          {testimonials.map((t, i) => (
-            <div
-              key={i}
-              className="w-[350px] shrink-0 p-6 bg-cream border border-line/50 rounded-2xl hover:shadow-card transition-all duration-300"
-            >
-              <div className="flex gap-1 mb-3">
-                {[...Array(5)].map((_, j) => (
-                  <svg key={j} className="size-4 text-gold fill-current" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <p className="text-sm text-ink/80 italic leading-relaxed">"{t.quote}"</p>
-              <div className="mt-4 pt-4 border-t border-line/50">
-                <p className="font-medium text-maroon text-sm">{t.author}</p>
-                <p className="text-xs text-muted">{t.role}</p>
-              </div>
-            </div>
-          ))}
+    <section aria-labelledby="client-perspectives-heading" className="border-y border-line/60 bg-paper py-14 md:py-16">
+      <div className="mx-auto mb-8 flex max-w-[1400px] flex-col justify-between gap-4 px-6 sm:flex-row sm:items-end sm:px-8 md:px-12 lg:px-16">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+            Client perspectives · Illustrative examples
+          </p>
+          <h2 id="client-perspectives-heading" className="mt-2 font-display text-[1.9rem] text-maroon md:text-[2.4rem]">
+            How clarity and documentation show up on a project.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
+            Representative feedback themes illustrating how local, diaspora and institutional clients
+            use ATRO’s reporting and milestone controls. Verified, attributed reviews are published
+            only with explicit client permission.
+          </p>
         </div>
-      </Marquee>
-    </div>
+
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <Link
+            to="/verify"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-burgundy hover:text-maroon"
+          >
+            How to verify us
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label={paused ? "Resume scrolling client perspectives" : "Pause scrolling client perspectives"}
+            className="grid size-9 place-items-center rounded-full border border-ink/15 bg-white text-maroon transition-colors hover:border-maroon/40 hover:bg-cream"
+          >
+            {paused ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
+          </button>
+        </div>
+      </div>
+
+      <div className="relative">
+        {/* Fade edges */}
+        <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-16 bg-gradient-to-r from-paper to-transparent sm:w-28" />
+        <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-16 bg-gradient-to-l from-paper to-transparent sm:w-28" />
+
+        <Marquee speed={28} pauseOnHover paused={paused}>
+          <div className="flex gap-5 px-3">
+            {testimonials.map((t, i) => (
+              <article
+                key={i}
+                className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-line/60 bg-cream p-6 transition-all duration-300 hover:border-gold/40 hover:shadow-card sm:w-[360px]"
+              >
+                <div>
+                  <p className="text-sm leading-relaxed text-ink/80">“{t.quote}”</p>
+                </div>
+                <div className="mt-5 border-t border-line/50 pt-4">
+                  <p className="text-sm font-medium text-maroon">{t.author}</p>
+                  <p className="text-xs text-muted">{t.role}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Marquee>
+      </div>
+    </section>
   );
 }
 
