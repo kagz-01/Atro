@@ -29,7 +29,7 @@ import { getAdminCmsWorkspace, saveAdminCmsWorkspace } from "@/lib/cms-server";
 import type { ProjectStatus, ProjectType } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export type CmsSection = "site" | "projects" | "services" | "seo";
+export type CmsSection = "site" | "diaspora" | "projects" | "services" | "seo";
 
 const PROJECT_TYPES: ProjectType[] = [
   "Residential",
@@ -205,6 +205,7 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
       ) : null}
 
       {section === "site" ? <SiteAndHeroEditor draft={draft} setDraft={setDraft} /> : null}
+      {section === "diaspora" ? <DiasporaCmsEditor draft={draft} setDraft={setDraft} /> : null}
       {section === "projects" ? <ProjectsCmsEditor draft={draft} setDraft={setDraft} /> : null}
       {section === "services" ? <ServicesCmsEditor draft={draft} setDraft={setDraft} /> : null}
       {section === "seo" ? <SeoCmsEditor draft={draft} setDraft={setDraft} /> : null}
@@ -565,6 +566,341 @@ function SiteAndHeroEditor({
                   className="rounded-xl bg-white text-xs"
                 />
               </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ── 1b. Diaspora (/diaspora) Editor ── */
+
+function DiasporaCmsEditor({
+  draft,
+  setDraft,
+}: {
+  draft: SiteCmsContent;
+  setDraft: React.Dispatch<React.SetStateAction<SiteCmsContent>>;
+}) {
+  return (
+    <div className="space-y-6">
+      <section className={cardClass}>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Globe className="size-4 text-gold" />
+            <h2 className="font-display text-xl text-maroon">Diaspora Hero (/diaspora)</h2>
+          </div>
+          <a
+            href="/diaspora"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-burgundy hover:text-maroon"
+          >
+            Preview /diaspora <ArrowUpRight className="size-3.5" />
+          </a>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <Label htmlFor="dia-eyebrow">Eyebrow line</Label>
+            <Input
+              id="dia-eyebrow"
+              value={draft.diaspora.hero.eyebrow}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, eyebrow: e.target.value } },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dia-title">Hero headline</Label>
+            <Input
+              id="dia-title"
+              value={draft.diaspora.hero.title}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, title: e.target.value } },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dia-highlight">Gold highlight phrase</Label>
+            <Input
+              id="dia-highlight"
+              value={draft.diaspora.hero.highlight}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    hero: { ...c.diaspora.hero, highlight: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="dia-lede">Hero supporting copy</Label>
+            <Textarea
+              id="dia-lede"
+              rows={3}
+              value={draft.diaspora.hero.lede}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, lede: e.target.value } },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dia-cta1">Primary CTA label</Label>
+            <Input
+              id="dia-cta1"
+              value={draft.diaspora.hero.primaryCtaLabel}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    hero: { ...c.diaspora.hero, primaryCtaLabel: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dia-cta2">Secondary CTA label</Label>
+            <Input
+              id="dia-cta2"
+              value={draft.diaspora.hero.secondaryCtaLabel}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    hero: { ...c.diaspora.hero, secondaryCtaLabel: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="dia-image">Hero image path or URL</Label>
+            <div className="mt-1.5 flex items-center gap-3">
+              <Input
+                id="dia-image"
+                value={draft.diaspora.hero.image}
+                onChange={(e) =>
+                  setDraft((c) => ({
+                    ...c,
+                    diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, image: e.target.value } },
+                  }))
+                }
+                className="rounded-xl"
+              />
+              <img
+                src={draft.diaspora.hero.image}
+                alt="Diaspora hero preview"
+                className="h-14 w-24 shrink-0 rounded-lg border border-ink/10 object-cover"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="dia-highlights">Hero safeguard strip (one per line)</Label>
+            <Textarea
+              id="dia-highlights"
+              rows={3}
+              value={draft.diaspora.hero.highlights.join("\n")}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    hero: {
+                      ...c.diaspora.hero,
+                      highlights: e.target.value
+                        .split("\n")
+                        .map((l) => l.trim())
+                        .filter(Boolean),
+                    },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl text-sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={cardClass}>
+        <h2 className="font-display text-xl text-maroon">Project Circle / Local Representation</h2>
+        <div className="mt-4 space-y-4">
+          <div>
+            <Label htmlFor="pc-kicker">Kicker</Label>
+            <Input
+              id="pc-kicker"
+              value={draft.diaspora.projectCircle.kicker}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    projectCircle: { ...c.diaspora.projectCircle, kicker: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="pc-title">Heading</Label>
+            <Input
+              id="pc-title"
+              value={draft.diaspora.projectCircle.title}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    projectCircle: { ...c.diaspora.projectCircle, title: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="pc-body">Explanation</Label>
+            <Textarea
+              id="pc-body"
+              rows={3}
+              value={draft.diaspora.projectCircle.body}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    projectCircle: { ...c.diaspora.projectCircle, body: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="pc-bullets">Guardrails (one bullet per line)</Label>
+            <Textarea
+              id="pc-bullets"
+              rows={3}
+              value={draft.diaspora.projectCircle.bullets.join("\n")}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    projectCircle: {
+                      ...c.diaspora.projectCircle,
+                      bullets: e.target.value
+                        .split("\n")
+                        .map((l) => l.trim())
+                        .filter(Boolean),
+                    },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl text-sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={cardClass}>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl text-maroon">Diaspora FAQs</h2>
+            <p className="text-xs text-ink/60">Questions &amp; answers shown on /diaspora.</p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setDraft((c) => ({
+                ...c,
+                diaspora: {
+                  ...c.diaspora,
+                  faqs: [...c.diaspora.faqs, { q: "New diaspora question", a: "Clear answer." }],
+                },
+              }))
+            }
+          >
+            <Plus className="size-3.5" />
+            Add FAQ
+          </Button>
+        </div>
+        <div className="space-y-3">
+          {draft.diaspora.faqs.map((faq, idx) => (
+            <div key={idx} className="rounded-xl border border-ink/10 bg-cream/50 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <Input
+                  value={faq.q}
+                  onChange={(e) =>
+                    setDraft((c) => ({
+                      ...c,
+                      diaspora: {
+                        ...c.diaspora,
+                        faqs: c.diaspora.faqs.map((item, i) =>
+                          i === idx ? { ...item, q: e.target.value } : item,
+                        ),
+                      },
+                    }))
+                  }
+                  className="rounded-xl bg-white font-medium"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((c) => ({
+                      ...c,
+                      diaspora: {
+                        ...c.diaspora,
+                        faqs: c.diaspora.faqs.filter((_, i) => i !== idx),
+                      },
+                    }))
+                  }
+                  aria-label="Remove diaspora FAQ"
+                  className="grid size-10 shrink-0 place-items-center rounded-xl text-ink/45 hover:bg-red-50 hover:text-red-700"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+              <Textarea
+                rows={2}
+                value={faq.a}
+                onChange={(e) =>
+                  setDraft((c) => ({
+                    ...c,
+                    diaspora: {
+                      ...c.diaspora,
+                      faqs: c.diaspora.faqs.map((item, i) =>
+                        i === idx ? { ...item, a: e.target.value } : item,
+                      ),
+                    },
+                  }))
+                }
+                className="mt-2 rounded-xl bg-white text-sm"
+              />
             </div>
           ))}
         </div>

@@ -4751,6 +4751,12 @@ const TABS = [
     body: "Edit homepage hero, corporate identity, FAQs and client reviews",
   },
   {
+    id: "cms-diaspora",
+    label: "Diaspora (/diaspora)",
+    title: "Diaspora Page CMS",
+    body: "Edit the international/diaspora hero, Project Circle and diaspora FAQs",
+  },
+  {
     id: "cms-projects",
     label: "Work / Portfolio",
     title: "Portfolio CMS",
@@ -4996,6 +5002,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
           title: "CMS & Public Site",
           items: [
             { id: "cms-site", label: "Site & Hero", icon: FileText },
+            { id: "cms-diaspora", label: "Diaspora page", icon: Globe },
             { id: "cms-projects", label: "Work / Portfolio", icon: FolderKanban },
             { id: "cms-services", label: "Services", icon: Wrench },
             { id: "cms-seo", label: "SEO & Meta", icon: Globe },
@@ -5351,6 +5358,7 @@ export function AdminConsole({ workspace }: { workspace: "admin" | "staff" }) {
 
       {view === "access" && isAdmin ? <AccessPanel isAdmin={isAdmin} /> : null}
       {view === "cms-site" && isAdmin ? <AdminCmsStudio section="site" /> : null}
+      {view === "cms-diaspora" && isAdmin ? <AdminCmsStudio section="diaspora" /> : null}
       {view === "cms-projects" && isAdmin ? <AdminCmsStudio section="projects" /> : null}
       {view === "cms-services" && isAdmin ? <AdminCmsStudio section="services" /> : null}
       {view === "cms-seo" && isAdmin ? <AdminCmsStudio section="seo" /> : null}

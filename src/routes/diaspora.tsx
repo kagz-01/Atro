@@ -33,6 +33,7 @@ import {
   abroadService,
 } from "@/lib/diaspora/abroad";
 import { MYHARDWARE_URL, SERVICES } from "@/lib/site";
+import { usePublishedCms } from "@/lib/use-published-cms";
 
 export const Route = createFileRoute("/diaspora")({
   component: DiasporaPage,
@@ -455,13 +456,15 @@ function DiasporaAssurance() {
 
 function DiasporaPage() {
   const service = abroadService(SERVICES);
+  const { diaspora } = usePublishedCms();
+  const eyebrowParts = diaspora.hero.eyebrow.split("/");
 
   return (
     <main className="pt-20 pb-0 md:pt-[4.5rem]">
       {/* ── Hero ── */}
       <section className="relative isolate overflow-hidden bg-maroon text-paper">
         <img
-          src="/catalog/images/sigona-villa-front-view.webp"
+          src={diaspora.hero.image || "/catalog/images/sigona-villa-front-view.webp"}
           alt=""
           className="absolute inset-0 size-full object-cover object-[58%_center] lg:left-auto lg:w-[62%]"
         />
@@ -470,25 +473,30 @@ function DiasporaPage() {
 
         <div className="relative mx-auto max-w-[1400px] px-6 py-14 sm:px-8 md:px-12 md:py-18 lg:px-16">
           <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-light sm:text-xs">
-            Nairobi, Kenya <span className="mx-2 text-paper/55">/</span> For clients worldwide
+            {eyebrowParts.length > 1 ? (
+              <>
+                {eyebrowParts[0].trim()}{" "}
+                <span className="mx-2 text-paper/55">/</span>{" "}
+                {eyebrowParts.slice(1).join("/").trim()}
+              </>
+            ) : (
+              diaspora.hero.eyebrow
+            )}
           </p>
 
           <h1 className="max-w-4xl font-display text-[2.2rem] leading-[0.92] tracking-[-0.045em] text-paper sm:text-[2.9rem] md:text-[3.7rem]">
-            Manage your Kenya project with greater visibility,{" "}
-            <span className="text-gold">wherever you are.</span>
+            {diaspora.hero.title}{" "}
+            <span className="text-gold">{diaspora.hero.highlight}</span>
           </h1>
 
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-paper/75 sm:text-lg">
-            Distance should not mean being disconnected from important project decisions. ATRO
-            provides a structured approach to design coordination, cost planning, construction
-            oversight and project communication, supported by documented progress, recorded
-            approvals and a private project workspace.
+            {diaspora.hero.lede}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild variant="gold" className="min-h-12 px-6">
               <Link to="/start" search={{ from: "diaspora" }}>
-                Start a project
+                {diaspora.hero.primaryCtaLabel}
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -498,18 +506,19 @@ function DiasporaPage() {
               className="min-h-12 border-paper/25 px-6 text-paper hover:bg-paper/10"
             >
               <a href="#process">
-                How it works
+                {diaspora.hero.secondaryCtaLabel}
                 <ArrowRight className="size-4" />
               </a>
             </Button>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-paper/15 pt-5 text-xs text-paper/65">
-            <span>Weekly written updates</span>
-            <span className="hidden size-1 rounded-full bg-gold sm:block" />
-            <span>Payments tied to verified work</span>
-            <span className="hidden size-1 rounded-full bg-gold sm:block" />
-            <span>One project record, wherever you are</span>
+            {diaspora.hero.highlights.map((item, idx) => (
+              <span key={item} className="inline-flex items-center gap-5">
+                {idx > 0 ? <span className="hidden size-1 rounded-full bg-gold sm:block" /> : null}
+                <span>{item}</span>
+              </span>
+            ))}
           </div>
         </div>
       </section>
@@ -523,23 +532,20 @@ function DiasporaPage() {
         <div className="mx-auto grid max-w-[1400px] gap-6 px-6 sm:px-8 md:px-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-16">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
-              Project circle · Scoped local representation
+              {diaspora.projectCircle.kicker}
             </p>
             <h2 className="mt-2 font-display text-2xl text-maroon sm:text-3xl">
-              Involve a trusted local representative without handing over control.
+              {diaspora.projectCircle.title}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70 sm:text-base">
-              Owners can invite a family member, advocate or local adviser to a single named
-              project in the portal. Representatives can read shared milestone updates, request a
-              site visit and submit recommendations on open decisions—while every final approval,
-              financial record and contract change remains strictly with the owner.
+              {diaspora.projectCircle.body}
             </p>
           </div>
           <div className="rounded-2xl border border-ink/10 bg-[#fbf8f3] p-5 text-xs leading-relaxed text-ink/75 sm:text-sm">
             <ul className="space-y-2">
-              <li>• Single-use invitation matched to the representative&apos;s verified email</li>
-              <li>• 7-day invitation expiry and 90-day scoped access, revocable by the owner</li>
-              <li>• No access to payment ledgers, other projects, or final milestone sign-off</li>
+              {diaspora.projectCircle.bullets.map((b) => (
+                <li key={b}>• {b}</li>
+              ))}
             </ul>
           </div>
         </div>
@@ -695,7 +701,7 @@ function DiasporaPage() {
         </div>
 
         <div className="max-w-3xl space-y-2">
-          {ABROAD_FAQS.map((faq) => (
+          {diaspora.faqs.map((faq) => (
             <details key={faq.q} className="group rounded-xl border border-ink/10 bg-paper px-4">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium text-maroon marker:hidden">
                 {faq.q}
@@ -715,10 +721,10 @@ function DiasporaPage() {
       </section>
 
       <CtaBand
-        title="Planning a build in Kenya?"
-        body="Share the brief and we will tell you the next practical step."
+        title={diaspora.cta.title}
+        body={diaspora.cta.body}
         ctaTo={{ to: "/start", search: { from: "diaspora" } }}
-        ctaLabel="Start a project"
+        ctaLabel={diaspora.cta.ctaLabel}
       />
     </main>
   );

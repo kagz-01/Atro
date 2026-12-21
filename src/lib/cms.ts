@@ -1,3 +1,4 @@
+import { ABROAD_FAQS } from "@/lib/diaspora/abroad";
 import {
   COMPANY,
   PROJECTS,
@@ -81,8 +82,34 @@ export type CmsSeoEntry = {
   noindex: boolean;
 };
 
+export type CmsDiasporaContent = {
+  hero: {
+    eyebrow: string;
+    title: string;
+    highlight: string;
+    lede: string;
+    primaryCtaLabel: string;
+    secondaryCtaLabel: string;
+    image: string;
+    highlights: string[];
+  };
+  projectCircle: {
+    kicker: string;
+    title: string;
+    body: string;
+    bullets: string[];
+  };
+  faqs: CmsFaqItem[];
+  cta: {
+    title: string;
+    body: string;
+    ctaLabel: string;
+  };
+};
+
 export type SiteCmsContent = {
   hero: CmsHero;
+  diaspora: CmsDiasporaContent;
   identity: CmsIdentity;
   faqs: CmsFaqItem[];
   reviews: CmsReviewItem[];
@@ -289,6 +316,38 @@ export const DEFAULT_CMS_CONTENT: SiteCmsContent = {
     secondaryCtaLabel: "Explore our work",
     image: "/catalog/images/hero.webp",
   },
+  diaspora: {
+    hero: {
+      eyebrow: "Nairobi, Kenya / For clients worldwide",
+      title: "Manage your Kenya project with greater visibility,",
+      highlight: "wherever you are.",
+      lede: "Distance should not mean being disconnected from important project decisions. ATRO provides a structured approach to design coordination, cost planning, construction oversight and project communication, supported by documented progress, recorded approvals and a private project workspace.",
+      primaryCtaLabel: "Start a project",
+      secondaryCtaLabel: "How it works",
+      image: "/catalog/images/sigona-villa-front-view.webp",
+      highlights: [
+        "Weekly written updates",
+        "Payments tied to verified work",
+        "One project record, wherever you are",
+      ],
+    },
+    projectCircle: {
+      kicker: "Project circle · Scoped local representation",
+      title: "Involve a trusted local representative without handing over control.",
+      body: "Owners can invite a family member, advocate or local adviser to a single named project in the portal. Representatives can read shared milestone updates, request a site visit and submit recommendations on open decisions—while every final approval, financial record and contract change remains strictly with the owner.",
+      bullets: [
+        "Single-use invitation matched to the representative's verified email",
+        "7-day invitation expiry and 90-day scoped access, revocable by the owner",
+        "No access to payment ledgers, other projects, or final milestone sign-off",
+      ],
+    },
+    faqs: ABROAD_FAQS.map((f) => ({ q: f.q, a: f.a })),
+    cta: {
+      title: "Planning a build in Kenya?",
+      body: "Share the brief and we will tell you the next practical step.",
+      ctaLabel: "Start a project",
+    },
+  },
   identity: {
     tagline: COMPANY.tagline,
     description: COMPANY.description,
@@ -314,6 +373,31 @@ export function mergeCmsContent(raw: unknown): SiteCmsContent {
 
   return {
     hero: { ...DEFAULT_CMS_CONTENT.hero, ...(obj.hero ?? {}) },
+    diaspora: {
+      hero: {
+        ...DEFAULT_CMS_CONTENT.diaspora.hero,
+        ...(obj.diaspora?.hero ?? {}),
+        highlights:
+          Array.isArray(obj.diaspora?.hero?.highlights) &&
+          obj.diaspora.hero.highlights.length > 0
+            ? obj.diaspora.hero.highlights
+            : DEFAULT_CMS_CONTENT.diaspora.hero.highlights,
+      },
+      projectCircle: {
+        ...DEFAULT_CMS_CONTENT.diaspora.projectCircle,
+        ...(obj.diaspora?.projectCircle ?? {}),
+        bullets:
+          Array.isArray(obj.diaspora?.projectCircle?.bullets) &&
+          obj.diaspora.projectCircle.bullets.length > 0
+            ? obj.diaspora.projectCircle.bullets
+            : DEFAULT_CMS_CONTENT.diaspora.projectCircle.bullets,
+      },
+      faqs:
+        Array.isArray(obj.diaspora?.faqs) && obj.diaspora.faqs.length > 0
+          ? obj.diaspora.faqs
+          : DEFAULT_CMS_CONTENT.diaspora.faqs,
+      cta: { ...DEFAULT_CMS_CONTENT.diaspora.cta, ...(obj.diaspora?.cta ?? {}) },
+    },
     identity: { ...DEFAULT_CMS_CONTENT.identity, ...(obj.identity ?? {}) },
     faqs: Array.isArray(obj.faqs) && obj.faqs.length > 0 ? obj.faqs : DEFAULT_CMS_CONTENT.faqs,
     reviews:
