@@ -82,6 +82,75 @@ export type CmsSeoEntry = {
   noindex: boolean;
 };
 
+export type HomeSectionId =
+  | "dossier"
+  | "work"
+  | "liveProject"
+  | "services"
+  | "ticker"
+  | "portal"
+  | "reviews"
+  | "tools"
+  | "myhardware"
+  | "faq"
+  | "cta";
+
+export type CmsSectionConfig<T extends string = string> = {
+  id: T;
+  label: string;
+  enabled: boolean;
+};
+
+export type CmsLiveMoment = {
+  date: string;
+  title: string;
+  caption: string;
+  image: string;
+};
+
+export type CmsHomeCopy = {
+  dossierKicker: string;
+  dossierTitle: string;
+  dossierBody: string;
+  workKicker: string;
+  workTitle: string;
+  workSubtitle: string;
+  liveKicker: string;
+  liveTitle: string;
+  liveProjectSlug: string;
+  liveSubtitle: string;
+  liveMoments: CmsLiveMoment[];
+  servicesKicker: string;
+  servicesTitle: string;
+  reviewsKicker: string;
+  reviewsTitle: string;
+  reviewsSubtitle: string;
+  toolsKicker: string;
+  toolsTitle: string;
+  toolsSubtitle: string;
+  myhardwareKicker: string;
+  myhardwareTitle: string;
+  myhardwareBody: string;
+  faqKicker: string;
+  faqTitle: string;
+  faqSubtitle: string;
+  ctaTitle: string;
+  ctaBody: string;
+  ctaLabel: string;
+};
+
+export type DiasporaSectionId =
+  | "evidence"
+  | "journey"
+  | "portal"
+  | "projectCircle"
+  | "serviceOverview"
+  | "tools"
+  | "myhardware"
+  | "assurance"
+  | "faq"
+  | "cta";
+
 export type CmsDiasporaContent = {
   hero: {
     eyebrow: string;
@@ -92,6 +161,17 @@ export type CmsDiasporaContent = {
     secondaryCtaLabel: string;
     image: string;
     highlights: string[];
+  };
+  sections: CmsSectionConfig<DiasporaSectionId>[];
+  evidence: {
+    badge: string;
+    title: string;
+    body: string;
+    projectSlug: string;
+    designImage: string;
+    designCaption: string;
+    siteImage: string;
+    siteCaption: string;
   };
   projectCircle: {
     kicker: string;
@@ -109,6 +189,8 @@ export type CmsDiasporaContent = {
 
 export type SiteCmsContent = {
   hero: CmsHero;
+  homeSections: CmsSectionConfig<HomeSectionId>[];
+  homeCopy: CmsHomeCopy;
   diaspora: CmsDiasporaContent;
   identity: CmsIdentity;
   faqs: CmsFaqItem[];
@@ -307,6 +389,53 @@ function serviceToCms(s: Service): CmsServiceOverride {
   };
 }
 
+const DEFAULT_LIVE_PROJECT = PROJECTS.find((p) => p.slug === "pcea-baraka-church");
+const DEFAULT_LIVE_MOMENTS: CmsLiveMoment[] = [
+  ...(DEFAULT_LIVE_PROJECT
+    ? [
+        {
+          date: "Design intent",
+          title: DEFAULT_LIVE_PROJECT.name,
+          caption: DEFAULT_LIVE_PROJECT.excerpt,
+          image: DEFAULT_LIVE_PROJECT.image,
+        },
+      ]
+    : []),
+  ...(DEFAULT_LIVE_PROJECT?.timeline?.map((m) => ({
+    date: m.date,
+    title: m.title,
+    caption: m.caption,
+    image: m.image,
+  })) ?? []),
+];
+
+export const DEFAULT_HOME_SECTIONS: CmsSectionConfig<HomeSectionId>[] = [
+  { id: "dossier", label: "Practice & Safeguards", enabled: true },
+  { id: "work", label: "Selected Work", enabled: true },
+  { id: "liveProject", label: "Live Project Stage-by-Stage", enabled: true },
+  { id: "services", label: "Services Overview", enabled: true },
+  { id: "ticker", label: "Scrolling Trust Signals", enabled: true },
+  { id: "portal", label: "Client Portal Preview", enabled: true },
+  { id: "reviews", label: "Client Reviews", enabled: true },
+  { id: "tools", label: "Decision-Support Tools", enabled: true },
+  { id: "myhardware", label: "MyHardware by ATRO", enabled: true },
+  { id: "faq", label: "FAQs", enabled: true },
+  { id: "cta", label: "Bottom Call-to-Action", enabled: true },
+];
+
+export const DEFAULT_DIASPORA_SECTIONS: CmsSectionConfig<DiasporaSectionId>[] = [
+  { id: "evidence", label: "Design-to-Site Comparison", enabled: true },
+  { id: "journey", label: "Decision Trail & 8-Step Process", enabled: true },
+  { id: "portal", label: "Diaspora Portal Preview", enabled: true },
+  { id: "projectCircle", label: "Project Circle (Local Rep)", enabled: true },
+  { id: "serviceOverview", label: "One-Team Service Summary", enabled: true },
+  { id: "tools", label: "Useful Tools Grid", enabled: true },
+  { id: "myhardware", label: "MyHardware by ATRO", enabled: true },
+  { id: "assurance", label: "Safeguards & Communication", enabled: true },
+  { id: "faq", label: "Diaspora FAQs", enabled: true },
+  { id: "cta", label: "Bottom Call-to-Action", enabled: true },
+];
+
 export const DEFAULT_CMS_CONTENT: SiteCmsContent = {
   hero: {
     eyebrow: "Nairobi, Kenya / Design · Cost planning · Construction",
@@ -315,6 +444,44 @@ export const DEFAULT_CMS_CONTENT: SiteCmsContent = {
     primaryCtaLabel: "Start a project",
     secondaryCtaLabel: "Explore our work",
     image: "/catalog/images/hero.webp",
+  },
+  homeSections: DEFAULT_HOME_SECTIONS,
+  homeCopy: {
+    dossierKicker: "Practice & safeguards",
+    dossierTitle: "Accountability built into the project record.",
+    dossierBody:
+      "Across 8 published coverage zones and an 8-stage delivery sequence, ATRO keeps scope, costs, site records and client approvals in one traceable place.",
+    workKicker: "Selected work",
+    workTitle: "Project records, clearly labelled.",
+    workSubtitle:
+      "Each project card distinguishes active sites, work in design, completed builds and illustrative concepts.",
+    liveKicker: "One live project, stage by stage",
+    liveTitle: "Watch the design take shape on site.",
+    liveProjectSlug: "pcea-baraka-church",
+    liveSubtitle: "PCEA Baraka Church · Embu · Dated design intent and site progress records",
+    liveMoments: DEFAULT_LIVE_MOMENTS,
+    servicesKicker: "What we do",
+    servicesTitle: "Design the brief. Price the work. Deliver the build.",
+    reviewsKicker: "Client perspectives · Illustrative examples",
+    reviewsTitle: "How clarity and documentation show up on a project.",
+    reviewsSubtitle:
+      "Representative feedback themes illustrating how local, diaspora and institutional clients use ATRO’s reporting and milestone controls. Verified, attributed reviews are published only with explicit client permission.",
+    toolsKicker: "Decision support",
+    toolsTitle: "Reference tools with clear sources and limits.",
+    toolsSubtitle:
+      "Free planning tools to review dated material-price references, check county coverage and structure draft quantities before formal pricing.",
+    myhardwareKicker: "Materials & sourcing",
+    myhardwareTitle: "Looking for building materials?",
+    myhardwareBody:
+      "MyHardware by ATRO helps you compare products and explore sourcing options. ATRO remains your route for design, planning and project delivery.",
+    faqKicker: "Common questions",
+    faqTitle: "Clear answers before you commit.",
+    faqSubtitle:
+      "How ATRO scopes projects, handles pricing assumptions, coordinates diaspora builds and supports independent verification.",
+    ctaTitle: "Have a project in mind?",
+    ctaBody:
+      "Whether you already have a site and drawings or are still testing feasibility, scope and budget, share your objectives. We will review what is needed and advise on the right next step.",
+    ctaLabel: "Start a project",
   },
   diaspora: {
     hero: {
@@ -330,6 +497,17 @@ export const DEFAULT_CMS_CONTENT: SiteCmsContent = {
         "Payments tied to verified work",
         "One project record, wherever you are",
       ],
+    },
+    sections: DEFAULT_DIASPORA_SECTIONS,
+    evidence: {
+      badge: "Design to site",
+      title: "See the plan beside the progress.",
+      body: "Sigona Villa · Sigona, Kiambu. Compare the design intent with a dated foundation-stage site record from the same project.",
+      projectSlug: "sigona-villa",
+      designImage: "/catalog/images/sigona-villa-front-view.webp",
+      designCaption: "Design intent",
+      siteImage: "/catalog/images/sigona-villa-foundation-progress-01.webp",
+      siteCaption: "Foundation-stage record · 23 Sep 2026",
     },
     projectCircle: {
       kicker: "Project circle · Scoped local representation",
@@ -367,12 +545,42 @@ export const DEFAULT_CMS_CONTENT: SiteCmsContent = {
   seo: DEFAULT_SEO_ENTRIES,
 };
 
+function mergeSectionList<T extends string>(
+  defaults: CmsSectionConfig<T>[],
+  incoming?: CmsSectionConfig<T>[],
+): CmsSectionConfig<T>[] {
+  if (!Array.isArray(incoming) || incoming.length === 0) return defaults;
+  const byId = new Map(defaults.map((d) => [d.id, d]));
+  const result: CmsSectionConfig<T>[] = [];
+  const seen = new Set<T>();
+  for (const item of incoming) {
+    const def = byId.get(item.id);
+    if (def && !seen.has(def.id)) {
+      result.push({ id: def.id, label: def.label, enabled: item.enabled !== false });
+      seen.add(def.id);
+    }
+  }
+  for (const def of defaults) {
+    if (!seen.has(def.id)) result.push(def);
+  }
+  return result;
+}
+
 export function mergeCmsContent(raw: unknown): SiteCmsContent {
   if (!raw || typeof raw !== "object") return DEFAULT_CMS_CONTENT;
   const obj = raw as Partial<SiteCmsContent>;
 
   return {
     hero: { ...DEFAULT_CMS_CONTENT.hero, ...(obj.hero ?? {}) },
+    homeSections: mergeSectionList(DEFAULT_HOME_SECTIONS, obj.homeSections),
+    homeCopy: {
+      ...DEFAULT_CMS_CONTENT.homeCopy,
+      ...(obj.homeCopy ?? {}),
+      liveMoments:
+        Array.isArray(obj.homeCopy?.liveMoments) && obj.homeCopy.liveMoments.length > 0
+          ? obj.homeCopy.liveMoments
+          : DEFAULT_CMS_CONTENT.homeCopy.liveMoments,
+    },
     diaspora: {
       hero: {
         ...DEFAULT_CMS_CONTENT.diaspora.hero,
@@ -382,6 +590,11 @@ export function mergeCmsContent(raw: unknown): SiteCmsContent {
           obj.diaspora.hero.highlights.length > 0
             ? obj.diaspora.hero.highlights
             : DEFAULT_CMS_CONTENT.diaspora.hero.highlights,
+      },
+      sections: mergeSectionList(DEFAULT_DIASPORA_SECTIONS, obj.diaspora?.sections),
+      evidence: {
+        ...DEFAULT_CMS_CONTENT.diaspora.evidence,
+        ...(obj.diaspora?.evidence ?? {}),
       },
       projectCircle: {
         ...DEFAULT_CMS_CONTENT.diaspora.projectCircle,

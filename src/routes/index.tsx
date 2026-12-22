@@ -68,22 +68,100 @@ function Home() {
       };
     });
   const displayProjects = cmsFeatured.length > 0 ? cmsFeatured : featured;
+  const copy = cms.homeCopy;
+
+  const renderSection = (id: (typeof cms.homeSections)[number]["id"]) => {
+    switch (id) {
+      case "dossier":
+        return (
+          <PracticeDossier
+            key={id}
+            kicker={copy.dossierKicker}
+            title={copy.dossierTitle}
+            body={copy.dossierBody}
+          />
+        );
+      case "work":
+        return (
+          <Proof
+            key={id}
+            projects={displayProjects}
+            kicker={copy.workKicker}
+            title={copy.workTitle}
+            subtitle={copy.workSubtitle}
+          />
+        );
+      case "liveProject":
+        return (
+          <HowWeWork
+            key={id}
+            kicker={copy.liveKicker}
+            title={copy.liveTitle}
+            subtitle={copy.liveSubtitle}
+            projectSlug={copy.liveProjectSlug}
+            moments={copy.liveMoments}
+          />
+        );
+      case "services":
+        return (
+          <Services
+            key={id}
+            servicesOverride={cms.services}
+            kicker={copy.servicesKicker}
+            title={copy.servicesTitle}
+          />
+        );
+      case "ticker":
+        return <TrustTicker key={id} />;
+      case "portal":
+        return <PortalPreview key={id} experience="kenya" />;
+      case "reviews":
+        return <TestimonialMarquee key={id} reviews={cms.reviews} />;
+      case "tools":
+        return (
+          <Tools
+            key={id}
+            kicker={copy.toolsKicker}
+            title={copy.toolsTitle}
+            subtitle={copy.toolsSubtitle}
+          />
+        );
+      case "myhardware":
+        return (
+          <MyHardwareFeature
+            key={id}
+            kicker={copy.myhardwareKicker}
+            title={copy.myhardwareTitle}
+            body={copy.myhardwareBody}
+          />
+        );
+      case "faq":
+        return (
+          <HomeFaq
+            key={id}
+            faqs={cms.faqs}
+            kicker={copy.faqKicker}
+            title={copy.faqTitle}
+            subtitle={copy.faqSubtitle}
+          />
+        );
+      case "cta":
+        return (
+          <CtaBand
+            key={id}
+            title={copy.ctaTitle}
+            body={copy.ctaBody}
+            ctaLabel={copy.ctaLabel}
+          />
+        );
+    }
+  };
 
   return (
     <>
       <Hero hero={cms.hero} />
-      <PracticeDossier />
       {diaspora ? <DiasporaBanner /> : null}
-      <Proof projects={displayProjects} />
-      <HowWeWork />
-      <Services servicesOverride={cms.services} />
-      <TrustTicker />
-      <PortalPreview experience="kenya" />
-      <TestimonialMarquee reviews={cms.reviews} />
-      <Tools />
-      <MyHardwareFeature />
-      <HomeFaq faqs={cms.faqs} />
-      <CtaBand />
+      {cms.homeSections.filter((s) => s.enabled).map((s) => renderSection(s.id))}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -191,25 +269,45 @@ function Hero({ hero }: { hero: ReturnType<typeof usePublishedCms>["hero"] }) {
   );
 }
 
-function HowWeWork() {
-  const project = PROJECTS.find((item) => item.slug === "pcea-baraka-church");
-  const moments = [
-    ...(project
-      ? [{
-          date: "Design intent",
-          title: project.name,
-          caption: project.excerpt,
-          image: project.image,
-          alt: `Design view of ${project.name}`,
-        }]
-      : []),
-    ...(project?.timeline?.map((moment) => ({
-      ...moment,
-      alt: `${project.name}: ${moment.title}, ${moment.date}`,
-    })) ?? []),
-  ];
+function HowWeWork({
+  kicker,
+  title,
+  subtitle,
+  projectSlug,
+  moments: cmsMoments,
+}: {
+  kicker: string;
+  title: string;
+  subtitle: string;
+  projectSlug: string;
+  moments: ReturnType<typeof usePublishedCms>["homeCopy"]["liveMoments"];
+}) {
+  const project =
+    PROJECTS.find((item) => item.slug === projectSlug) ??
+    PROJECTS.find((item) => item.slug === "pcea-baraka-church");
+  const moments =
+    cmsMoments.length > 0
+      ? cmsMoments.map((m) => ({ ...m, alt: `${m.title} (${m.date})` }))
+      : [
+          ...(project
+            ? [
+                {
+                  date: "Design intent",
+                  title: project.name,
+                  caption: project.excerpt,
+                  image: project.image,
+                  alt: `Design view of ${project.name}`,
+                },
+              ]
+            : []),
+          ...(project?.timeline?.map((moment) => ({
+            ...moment,
+            alt: `${project.name}: ${moment.title}, ${moment.date}`,
+          })) ?? []),
+        ];
   const [activeMoment, setActiveMoment] = useState(0);
-  const selectedMoment = moments[activeMoment];
+  const safeIndex = Math.min(activeMoment, Math.max(0, moments.length - 1));
+  const selectedMoment = moments[safeIndex];
 
   function moveMoment(direction: -1 | 1) {
     setActiveMoment((current) => (current + direction + moments.length) % moments.length);
@@ -240,13 +338,13 @@ function HowWeWork() {
     <section className="bg-[#f5efe7] py-10 sm:py-12 md:py-16 lg:py-20">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16">
         <div className="mb-6 max-w-3xl sm:mb-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">One live project, stage by stage</p>
-          <h2 className="mt-3 font-display text-[1.8rem] text-maroon sm:text-[2.2rem] md:text-[2.9rem]">
-            Watch the design take shape on site.
-          </h2>
-          <p className="mt-3 text-sm text-ink/65 sm:text-base">
-            {project.name} · {project.location} · Dated design intent and site progress records
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+            {kicker}
           </p>
+          <h2 className="mt-3 font-display text-[1.8rem] text-maroon sm:text-[2.2rem] md:text-[2.9rem]">
+            {title}
+          </h2>
+          <p className="mt-3 text-sm text-ink/65 sm:text-base">{subtitle}</p>
         </div>
 
         <div className="overflow-hidden rounded-[1.5rem] border border-[#d7cab7] bg-white shadow-[0_20px_55px_-35px_rgba(60,5,8,0.4)]">
@@ -342,7 +440,17 @@ function HowWeWork() {
 }
 
 /* ─── Proof ─── */
-function Proof({ projects }: { projects: ReturnType<typeof featuredProjects> }) {
+function Proof({
+  projects,
+  kicker,
+  title,
+  subtitle,
+}: {
+  projects: ReturnType<typeof featuredProjects>;
+  kicker: string;
+  title: string;
+  subtitle: string;
+}) {
   const { ref, revealed } = useRevealOnScroll();
 
   return (
@@ -350,16 +458,16 @@ function Proof({ projects }: { projects: ReturnType<typeof featuredProjects> }) 
       <div className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16">
         <div ref={ref} className={cn("reveal-on-scroll mb-12 flex items-end justify-between gap-6", revealed && "revealed")}>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">Selected work</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+              {kicker}
+            </p>
             <SplitText
-              text="Project records, clearly labelled."
+              text={title}
               tag="h2"
               className="mt-3 font-display text-[2.2rem] text-maroon md:text-[2.9rem]"
               delay={100}
             />
-            <p className="mt-2 max-w-2xl text-sm text-ink/65">
-              Each project card distinguishes active sites, work in design, completed builds and illustrative concepts.
-            </p>
+            <p className="mt-2 max-w-2xl text-sm text-ink/65">{subtitle}</p>
           </div>
           <Link
             to="/projects"
@@ -393,8 +501,12 @@ function Proof({ projects }: { projects: ReturnType<typeof featuredProjects> }) 
 /* ─── Services ─── */
 function Services({
   servicesOverride,
+  kicker,
+  title,
 }: {
   servicesOverride?: ReturnType<typeof usePublishedCms>["services"];
+  kicker: string;
+  title: string;
 }) {
   const { ref, revealed } = useRevealOnScroll();
 
@@ -417,9 +529,9 @@ function Services({
           )}
         >
           <div className="max-w-3xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">What we do</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">{kicker}</p>
             <SplitText
-              text="Design the brief. Price the work. Deliver the build."
+              text={title}
               tag="h2"
               className="mt-3 font-display text-[2.2rem] text-white md:text-[2.9rem]"
               delay={100}
@@ -476,19 +588,25 @@ function Services({
 }
 
 /* ─── MyHardware ─── */
-function MyHardwareFeature() {
+function MyHardwareFeature({
+  kicker,
+  title,
+  body,
+}: {
+  kicker: string;
+  title: string;
+  body: string;
+}) {
   return (
     <section className="border-y border-line/50 bg-[#f3ede5] py-8 md:py-10">
       <div className="container-wide">
         <div className="flex flex-col gap-4 rounded-2xl border border-[#d9cab4] bg-[#f9f5ee] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="max-w-3xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy">Materials & sourcing</p>
-            <h2 className="mt-2 font-display text-2xl text-maroon md:text-3xl">
-              Looking for building materials?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink/70 md:text-base">
-              MyHardware by ATRO helps you compare products and explore sourcing options. ATRO remains your route for design, planning and project delivery.
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+              {kicker}
             </p>
+            <h2 className="mt-2 font-display text-2xl text-maroon md:text-3xl">{title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70 md:text-base">{body}</p>
           </div>
           <a
             href={MYHARDWARE_URL}
@@ -506,7 +624,15 @@ function MyHardwareFeature() {
 }
 
 /* ─── Tools ─── */
-function Tools() {
+function Tools({
+  kicker,
+  title,
+  subtitle,
+}: {
+  kicker: string;
+  title: string;
+  subtitle: string;
+}) {
   const { ref, revealed } = useRevealOnScroll();
 
   const tools = [
@@ -534,13 +660,11 @@ function Tools() {
     <section className="bg-[#f5efe7] py-16 md:py-20">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16">
         <div ref={ref} className={cn("reveal-on-scroll mx-auto mb-12 max-w-3xl text-center", revealed && "revealed")}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">Decision support</p>
-          <h2 className="mt-3 font-display text-[2.2rem] text-maroon md:text-[2.9rem]">
-            Reference tools with clear sources and limits.
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-ink/70">
-            Free planning tools to review dated material-price references, check county coverage and structure draft quantities before formal pricing.
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
+            {kicker}
           </p>
+          <h2 className="mt-3 font-display text-[2.2rem] text-maroon md:text-[2.9rem]">{title}</h2>
+          <p className="mt-5 text-lg leading-relaxed text-ink/70">{subtitle}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-3 stagger">
@@ -570,22 +694,29 @@ function Tools() {
 }
 
 /* ─── Home FAQ ─── */
-function HomeFaq({ faqs }: { faqs: ReturnType<typeof usePublishedCms>["faqs"] }) {
+function HomeFaq({
+  faqs,
+  kicker,
+  title,
+  subtitle,
+}: {
+  faqs: ReturnType<typeof usePublishedCms>["faqs"];
+  kicker: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
     <section id="faq" aria-labelledby="home-faq-heading" className="scroll-mt-24 bg-paper py-14 md:py-16">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-8 md:px-12 lg:px-16">
         <div className="grid gap-8 lg:grid-cols-[0.42fr_0.58fr] lg:gap-12">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-burgundy">
-              Common questions
+              {kicker}
             </p>
             <h2 id="home-faq-heading" className="mt-2 font-display text-[2rem] leading-tight text-maroon md:text-[2.5rem]">
-              Clear answers before you commit.
+              {title}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink/70 sm:text-base">
-              How ATRO scopes projects, handles pricing assumptions, coordinates diaspora builds
-              and supports independent verification.
-            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink/70 sm:text-base">{subtitle}</p>
             <div className="mt-5 flex flex-wrap gap-4">
               <Link
                 to="/verify"

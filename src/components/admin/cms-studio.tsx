@@ -2,12 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   Eye,
+  EyeOff,
   FileText,
   FolderKanban,
   Globe,
+  Layers,
   Plus,
   RotateCcw,
   Save,
@@ -17,11 +21,13 @@ import {
   Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CmsImageField } from "@/components/admin/cms-image-field";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import {
   DEFAULT_CMS_CONTENT,
   type CmsProjectItem,
+  type CmsSectionConfig,
   type CmsServiceOverride,
   type SiteCmsContent,
 } from "@/lib/cms";
@@ -291,24 +297,363 @@ function SiteAndHeroEditor({
             />
           </div>
           <div className="md:col-span-2">
-            <Label htmlFor="cms-hero-image">Hero background image path or URL</Label>
-            <div className="mt-1.5 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Input
-                id="cms-hero-image"
-                value={draft.hero.image}
-                onChange={(e) =>
-                  setDraft((c) => ({ ...c, hero: { ...c.hero, image: e.target.value } }))
-                }
-                className="rounded-xl"
-              />
-              {draft.hero.image ? (
-                <img
-                  src={draft.hero.image}
-                  alt="Hero preview"
-                  className="h-14 w-24 shrink-0 rounded-lg border border-ink/10 object-cover"
+            <CmsImageField
+              id="cms-hero-image"
+              label="Hero background image"
+              value={draft.hero.image}
+              onChange={(image) => setDraft((c) => ({ ...c, hero: { ...c.hero, image } }))}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Landing Page Section Order & Visibility */}
+      <SectionOrderEditor
+        title="Landing Page Layout & Section Order"
+        subtitle="Push sections up or down, or hide a section without losing its copy."
+        sections={draft.homeSections}
+        onChange={(homeSections) => setDraft((c) => ({ ...c, homeSections }))}
+      />
+
+      {/* Live Project Stage-by-Stage Showcase */}
+      <section className={cardClass}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl text-maroon">
+              Live Project Showcase (Stage by Stage)
+            </h2>
+            <p className="text-xs text-ink/60">
+              Update the featured active project, stage photos, dates and captions shown on the
+              landing page.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setDraft((c) => ({
+                ...c,
+                homeCopy: {
+                  ...c.homeCopy,
+                  liveMoments: [
+                    ...c.homeCopy.liveMoments,
+                    {
+                      date: "New stage",
+                      title: "Stage update",
+                      caption: "Dated progress description.",
+                      image: "/catalog/images/site.webp",
+                    },
+                  ],
+                },
+              }))
+            }
+          >
+            <Plus className="size-3.5" />
+            Add stage
+          </Button>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <Label htmlFor="live-kicker">Kicker</Label>
+            <Input
+              id="live-kicker"
+              value={draft.homeCopy.liveKicker}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, liveKicker: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="live-slug">Linked project story</Label>
+            <Select
+              id="live-slug"
+              value={draft.homeCopy.liveProjectSlug}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, liveProjectSlug: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            >
+              {draft.projects.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.name} ({p.location})
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="live-title">Section heading</Label>
+            <Input
+              id="live-title"
+              value={draft.homeCopy.liveTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, liveTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="live-sub">Subtitle</Label>
+            <Input
+              id="live-sub"
+              value={draft.homeCopy.liveSubtitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, liveSubtitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+        </div>
+
+        <div className="mt-5 space-y-3">
+          {draft.homeCopy.liveMoments.map((moment, idx) => (
+            <div key={idx} className="rounded-xl border border-ink/10 bg-cream/40 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-burgundy">
+                  Stage #{idx + 1}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() =>
+                      setDraft((c) => {
+                        const list = [...c.homeCopy.liveMoments];
+                        [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+                        return { ...c, homeCopy: { ...c.homeCopy, liveMoments: list } };
+                      })
+                    }
+                    aria-label="Move stage up"
+                    className="grid size-8 place-items-center rounded-lg border border-ink/10 bg-white text-maroon disabled:opacity-30"
+                  >
+                    <ArrowUp className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === draft.homeCopy.liveMoments.length - 1}
+                    onClick={() =>
+                      setDraft((c) => {
+                        const list = [...c.homeCopy.liveMoments];
+                        [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+                        return { ...c, homeCopy: { ...c.homeCopy, liveMoments: list } };
+                      })
+                    }
+                    aria-label="Move stage down"
+                    className="grid size-8 place-items-center rounded-lg border border-ink/10 bg-white text-maroon disabled:opacity-30"
+                  >
+                    <ArrowDown className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={draft.homeCopy.liveMoments.length <= 1}
+                    onClick={() =>
+                      setDraft((c) => ({
+                        ...c,
+                        homeCopy: {
+                          ...c.homeCopy,
+                          liveMoments: c.homeCopy.liveMoments.filter((_, i) => i !== idx),
+                        },
+                      }))
+                    }
+                    aria-label="Remove stage"
+                    className="grid size-8 place-items-center rounded-lg text-ink/45 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  placeholder="Date / Label (e.g. Oct 2026)"
+                  value={moment.date}
+                  onChange={(e) =>
+                    setDraft((c) => ({
+                      ...c,
+                      homeCopy: {
+                        ...c.homeCopy,
+                        liveMoments: c.homeCopy.liveMoments.map((m, i) =>
+                          i === idx ? { ...m, date: e.target.value } : m,
+                        ),
+                      },
+                    }))
+                  }
+                  className="rounded-xl bg-white"
                 />
-              ) : null}
+                <Input
+                  placeholder="Stage title"
+                  value={moment.title}
+                  onChange={(e) =>
+                    setDraft((c) => ({
+                      ...c,
+                      homeCopy: {
+                        ...c.homeCopy,
+                        liveMoments: c.homeCopy.liveMoments.map((m, i) =>
+                          i === idx ? { ...m, title: e.target.value } : m,
+                        ),
+                      },
+                    }))
+                  }
+                  className="rounded-xl bg-white"
+                />
+              </div>
+              <Textarea
+                rows={2}
+                placeholder="Stage caption"
+                value={moment.caption}
+                onChange={(e) =>
+                  setDraft((c) => ({
+                    ...c,
+                    homeCopy: {
+                      ...c.homeCopy,
+                      liveMoments: c.homeCopy.liveMoments.map((m, i) =>
+                        i === idx ? { ...m, caption: e.target.value } : m,
+                      ),
+                    },
+                  }))
+                }
+                className="rounded-xl bg-white text-sm"
+              />
+              <CmsImageField
+                id={`live-img-${idx}`}
+                label="Stage photograph"
+                value={moment.image}
+                onChange={(image) =>
+                  setDraft((c) => ({
+                    ...c,
+                    homeCopy: {
+                      ...c.homeCopy,
+                      liveMoments: c.homeCopy.liveMoments.map((m, i) =>
+                        i === idx ? { ...m, image } : m,
+                      ),
+                    },
+                  }))
+                }
+              />
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Section Headings & Copy */}
+      <section className={cardClass}>
+        <h2 className="font-display text-xl text-maroon">Landing Page Section Headings &amp; CTAs</h2>
+        <p className="mt-1 text-xs text-ink/60">
+          Customize the headings and supporting copy for every section on the homepage.
+        </p>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div>
+            <Label htmlFor="hc-dossier-title">Safeguards Dossier title</Label>
+            <Input
+              id="hc-dossier-title"
+              value={draft.homeCopy.dossierTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, dossierTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="hc-work-title">Selected Work title</Label>
+            <Input
+              id="hc-work-title"
+              value={draft.homeCopy.workTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, workTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="hc-svc-title">Services section title</Label>
+            <Input
+              id="hc-svc-title"
+              value={draft.homeCopy.servicesTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, servicesTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="hc-rev-title">Reviews section title</Label>
+            <Input
+              id="hc-rev-title"
+              value={draft.homeCopy.reviewsTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, reviewsTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="hc-tools-title">Tools section title</Label>
+            <Input
+              id="hc-tools-title"
+              value={draft.homeCopy.toolsTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, toolsTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="hc-cta-title">Bottom CTA title</Label>
+            <Input
+              id="hc-cta-title"
+              value={draft.homeCopy.ctaTitle}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, ctaTitle: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="hc-cta-body">Bottom CTA body</Label>
+            <Textarea
+              id="hc-cta-body"
+              rows={2}
+              value={draft.homeCopy.ctaBody}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  homeCopy: { ...c.homeCopy, ctaBody: e.target.value },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
           </div>
         </div>
       </section>
@@ -699,25 +1044,17 @@ function DiasporaCmsEditor({
             />
           </div>
           <div className="md:col-span-2">
-            <Label htmlFor="dia-image">Hero image path or URL</Label>
-            <div className="mt-1.5 flex items-center gap-3">
-              <Input
-                id="dia-image"
-                value={draft.diaspora.hero.image}
-                onChange={(e) =>
-                  setDraft((c) => ({
-                    ...c,
-                    diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, image: e.target.value } },
-                  }))
-                }
-                className="rounded-xl"
-              />
-              <img
-                src={draft.diaspora.hero.image}
-                alt="Diaspora hero preview"
-                className="h-14 w-24 shrink-0 rounded-lg border border-ink/10 object-cover"
-              />
-            </div>
+            <CmsImageField
+              id="dia-image"
+              label="Diaspora Hero background image"
+              value={draft.diaspora.hero.image}
+              onChange={(image) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: { ...c.diaspora, hero: { ...c.diaspora.hero, image } },
+                }))
+              }
+            />
           </div>
           <div className="md:col-span-2">
             <Label htmlFor="dia-highlights">Hero safeguard strip (one per line)</Label>
@@ -741,6 +1078,141 @@ function DiasporaCmsEditor({
                 }))
               }
               className="mt-1.5 rounded-xl text-sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      <SectionOrderEditor
+        title="Diaspora Page Layout & Section Order"
+        subtitle="Reorder or toggle sections on /diaspora."
+        sections={draft.diaspora.sections}
+        onChange={(sections) =>
+          setDraft((c) => ({ ...c, diaspora: { ...c.diaspora, sections } }))
+        }
+      />
+
+      <section className={cardClass}>
+        <h2 className="font-display text-xl text-maroon">Design-to-Site Evidence Comparison</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div>
+            <Label htmlFor="ev-title">Heading</Label>
+            <Input
+              id="ev-title"
+              value={draft.diaspora.evidence.title}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    evidence: { ...c.diaspora.evidence, title: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="ev-slug">Linked project</Label>
+            <Select
+              id="ev-slug"
+              value={draft.diaspora.evidence.projectSlug}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    evidence: { ...c.diaspora.evidence, projectSlug: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            >
+              {draft.projects.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="md:col-span-2">
+            <Label htmlFor="ev-body">Supporting text</Label>
+            <Textarea
+              id="ev-body"
+              rows={2}
+              value={draft.diaspora.evidence.body}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    evidence: { ...c.diaspora.evidence, body: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <CmsImageField
+            id="ev-design-img"
+            label="Left image (Design intent)"
+            value={draft.diaspora.evidence.designImage}
+            onChange={(designImage) =>
+              setDraft((c) => ({
+                ...c,
+                diaspora: {
+                  ...c.diaspora,
+                  evidence: { ...c.diaspora.evidence, designImage },
+                },
+              }))
+            }
+          />
+          <CmsImageField
+            id="ev-site-img"
+            label="Right image (Dated site record)"
+            value={draft.diaspora.evidence.siteImage}
+            onChange={(siteImage) =>
+              setDraft((c) => ({
+                ...c,
+                diaspora: {
+                  ...c.diaspora,
+                  evidence: { ...c.diaspora.evidence, siteImage },
+                },
+              }))
+            }
+          />
+          <div>
+            <Label htmlFor="ev-design-cap">Left caption</Label>
+            <Input
+              id="ev-design-cap"
+              value={draft.diaspora.evidence.designCaption}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    evidence: { ...c.diaspora.evidence, designCaption: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label htmlFor="ev-site-cap">Right caption</Label>
+            <Input
+              id="ev-site-cap"
+              value={draft.diaspora.evidence.siteCaption}
+              onChange={(e) =>
+                setDraft((c) => ({
+                  ...c,
+                  diaspora: {
+                    ...c.diaspora,
+                    evidence: { ...c.diaspora.evidence, siteCaption: e.target.value },
+                  },
+                }))
+              }
+              className="mt-1.5 rounded-xl"
             />
           </div>
         </div>
@@ -1169,20 +1641,12 @@ function ProjectsCmsEditor({
               />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="proj-image">Cover image path or URL</Label>
-              <div className="mt-1.5 flex items-center gap-3">
-                <Input
-                  id="proj-image"
-                  value={active.image}
-                  onChange={(e) => updateProject(active.slug, { image: e.target.value })}
-                  className="rounded-xl"
-                />
-                <img
-                  src={active.image}
-                  alt=""
-                  className="size-12 shrink-0 rounded-lg border border-ink/10 object-cover"
-                />
-              </div>
+              <CmsImageField
+                id="proj-image"
+                label="Cover image"
+                value={active.image}
+                onChange={(image) => updateProject(active.slug, { image })}
+              />
             </div>
             <label className="flex items-center gap-2 text-sm text-maroon sm:col-span-2">
               <input
@@ -1479,5 +1943,110 @@ function SeoCmsEditor({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/* ── Reusable Section Order & Visibility Editor ── */
+
+function SectionOrderEditor<T extends string>({
+  title,
+  subtitle,
+  sections,
+  onChange,
+}: {
+  title: string;
+  subtitle: string;
+  sections: CmsSectionConfig<T>[];
+  onChange: (next: CmsSectionConfig<T>[]) => void;
+}) {
+  function move(index: number, delta: -1 | 1) {
+    const target = index + delta;
+    if (target < 0 || target >= sections.length) return;
+    const copy = [...sections];
+    [copy[index], copy[target]] = [copy[target], copy[index]];
+    onChange(copy);
+  }
+
+  function toggle(index: number) {
+    onChange(
+      sections.map((s, i) => (i === index ? { ...s, enabled: !s.enabled } : s)),
+    );
+  }
+
+  return (
+    <section className={cardClass}>
+      <div className="mb-4 flex items-center gap-2">
+        <Layers className="size-4 text-gold" />
+        <div>
+          <h2 className="font-display text-xl text-maroon">{title}</h2>
+          <p className="text-xs text-ink/60">{subtitle}</p>
+        </div>
+      </div>
+
+      <ul className="space-y-2">
+        {sections.map((sec, idx) => (
+          <li
+            key={sec.id}
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 transition-colors",
+              sec.enabled
+                ? "border-ink/12 bg-cream/40"
+                : "border-dashed border-ink/15 bg-stone/30 opacity-65",
+            )}
+          >
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-ink/45">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span className="text-sm font-medium text-maroon">{sec.label}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={idx === 0}
+                onClick={() => move(idx, -1)}
+                aria-label={`Move ${sec.label} up`}
+                className="grid size-8 place-items-center rounded-lg border border-ink/12 bg-white text-maroon hover:bg-cream disabled:opacity-30"
+              >
+                <ArrowUp className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={idx === sections.length - 1}
+                onClick={() => move(idx, 1)}
+                aria-label={`Move ${sec.label} down`}
+                className="grid size-8 place-items-center rounded-lg border border-ink/12 bg-white text-maroon hover:bg-cream disabled:opacity-30"
+              >
+                <ArrowDown className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => toggle(idx)}
+                aria-pressed={sec.enabled}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors",
+                  sec.enabled
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-ink/15 bg-white text-ink/60",
+                )}
+              >
+                {sec.enabled ? (
+                  <>
+                    <Eye className="size-3.5" />
+                    Visible
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="size-3.5" />
+                    Hidden
+                  </>
+                )}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

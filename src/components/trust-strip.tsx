@@ -85,7 +85,15 @@ const DOSSIER_PILLARS = [
  * Architectural warm-stone dossier band replacing a generic ticker strip.
  * Anchors ATRO's identity around documented scope, evidence, payments and oversight.
  */
-export function PracticeDossier() {
+export function PracticeDossier({
+  kicker = "Practice & safeguards",
+  title = "Accountability built into the project record.",
+  body = `Across ${ZONES.length} published coverage zones and an ${PROCESS_STEPS.length}-stage delivery sequence, ATRO keeps scope, costs, site records and client approvals in one traceable place.`,
+}: {
+  kicker?: string;
+  title?: string;
+  body?: string;
+} = {}) {
   return (
     <section
       aria-label="How ATRO structures accountability"
@@ -95,16 +103,12 @@ export function PracticeDossier() {
         <div className="flex flex-col justify-between">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy sm:text-[11px]">
-              Practice &amp; safeguards
+              {kicker}
             </p>
             <h2 className="mt-2 font-display text-2xl leading-[1.06] text-maroon sm:text-3xl">
-              Accountability built into the project record.
+              {title}
             </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70">
-              Across {ZONES.length} published coverage zones and an {PROCESS_STEPS.length}-stage
-              delivery sequence, ATRO keeps scope, costs, site records and client approvals in one
-              traceable place.
-            </p>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70">{body}</p>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#d7cab7] pt-4">
