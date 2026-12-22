@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -12,13 +12,16 @@ import {
   FolderKanban,
   Globe,
   Layers,
+  Monitor,
   Plus,
   RotateCcw,
   Save,
   Search,
+  Smartphone,
   Sparkles,
   Trash2,
   Wrench,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CmsImageField } from "@/components/admin/cms-image-field";
@@ -32,6 +35,7 @@ import {
   type SiteCmsContent,
 } from "@/lib/cms";
 import { getAdminCmsWorkspace, saveAdminCmsWorkspace } from "@/lib/cms-server";
+import { CMS_DRAFT_PREVIEW_STORAGE_KEY } from "@/lib/use-published-cms";
 import type { ProjectStatus, ProjectType } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +73,32 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
 
   const [draft, setDraft] = useState<SiteCmsContent>(DEFAULT_CMS_CONTENT);
   const [saving, setSaving] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  const [previewRoute, setPreviewRoute] = useState<"/" | "/diaspora" | "/projects" | "/services">(
+    section === "diaspora" ? "/diaspora" : "/",
+  );
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  useEffect(() => {
+    if (section === "diaspora") setPreviewRoute("/diaspora");
+    else if (section === "projects") setPreviewRoute("/projects");
+    else if (section === "services") setPreviewRoute("/services");
+    else if (section === "site") setPreviewRoute("/");
+  }, [section]);
+
+  useEffect(() => {
+    if (!previewOpen || typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(CMS_DRAFT_PREVIEW_STORAGE_KEY, JSON.stringify(draft));
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: "atro-cms-preview-sync", payload: draft },
+        window.location.origin,
+      );
+    } catch {
+      // Ignore storage quota errors during preview
+    }
+  }, [draft, previewOpen]);
 
   useEffect(() => {
     if (workspace?.draft) {
@@ -162,14 +192,23 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Eye className="size-3.5" />
+            Preview draft
+          </Button>
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-ink/15 px-3 text-xs font-medium text-maroon hover:bg-cream"
           >
-            <Eye className="size-3.5" />
-            View site
+            Live site
             <ArrowUpRight className="size-3" />
           </a>
           <Button
@@ -218,6 +257,132 @@ export function AdminCmsStudio({ section }: { section: CmsSection }) {
       {section === "projects" ? <ProjectsCmsEditor draft={draft} setDraft={setDraft} /> : null}
       {section === "services" ? <ServicesCmsEditor draft={draft} setDraft={setDraft} /> : null}
       {section === "seo" ? <SeoCmsEditor draft={draft} setDraft={setDraft} /> : null}
+
+      {previewOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Draft Preview"
+          className="fixed inset-0 z-50 flex flex-col bg-ink/85 backdrop-blur-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1a090c] px-4 py-3 text-paper sm:px-6">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <span className="rounded-full bg-gold/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-light">
+                Draft preview
+              </span>
+              <div className="inline-flex rounded-xl border border-white/15 bg-white/5 p-1">
+                {(
+                  [
+                    ["/", "Home"],
+                    ["/diaspora", "Diaspora"],
+                    ["/projects", "Work"],
+                    ["/services", "Services"],
+                  ] as const
+                ).map(([routePath, label]) => (
+                  <button
+                    key={routePath}
+                    type="button"
+                    onClick={() => setPreviewRoute(routePath)}
+                    className={cn(
+                      "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                      previewRoute === routePath
+                        ? "bg-gold text-maroon"
+                        : "text-paper/75 hover:text-white",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div
+                role="group"
+                aria-label="Preview viewport"
+                className="inline-flex rounded-xl border border-white/15 bg-white/5 p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={previewDevice === "desktop"}
+                  onClick={() => setPreviewDevice("desktop")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors",
+                    previewDevice === "desktop"
+                      ? "bg-white text-maroon"
+                      : "text-paper/75 hover:text-white",
+                  )}
+                >
+                  <Monitor className="size-3.5" />
+                  Desktop
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={previewDevice === "mobile"}
+                  onClick={() => setPreviewDevice("mobile")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors",
+                    previewDevice === "mobile"
+                      ? "bg-white text-maroon"
+                      : "text-paper/75 hover:text-white",
+                  )}
+                >
+                  <Smartphone className="size-3.5" />
+                  Mobile (390px)
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="gold"
+                disabled={saving || !workspace?.dbReady}
+                onClick={() => void handleSave(true)}
+              >
+                <Sparkles className="size-3.5" />
+                {saving ? "Publishing…" : "Publish"}
+              </Button>
+
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                aria-label="Close preview"
+                className="grid size-9 place-items-center rounded-xl border border-white/15 text-paper/80 hover:bg-white/10 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-1 items-center justify-center overflow-auto p-3 sm:p-6">
+            <div
+              className={cn(
+                "overflow-hidden bg-white shadow-2xl transition-all duration-200",
+                previewDevice === "mobile"
+                  ? "h-[min(844px,calc(100vh-7rem))] w-[390px] max-w-full rounded-[2rem] border-[6px] border-[#2c1518]"
+                  : "h-full w-full max-w-[1440px] rounded-xl border border-white/15",
+              )}
+            >
+              <iframe
+                ref={iframeRef}
+                title={`ATRO ${previewDevice} draft preview`}
+                src={`${previewRoute}?cmsPreview=1`}
+                onLoad={() => {
+                  try {
+                    iframeRef.current?.contentWindow?.postMessage(
+                      { type: "atro-cms-preview-sync", payload: draft },
+                      window.location.origin,
+                    );
+                  } catch {
+                    // Ignore cross-origin errors
+                  }
+                }}
+                className="size-full border-0 bg-paper"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
